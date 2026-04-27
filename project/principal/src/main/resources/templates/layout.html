@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:fragment="head(titulo)">
+        <meta charset="UTF-8">
+        <title th:text="${titulo}">F1Hub</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+        <style>
+            :root{
+                --f1-black:#111111;
+                --f1-red:#E10600;
+                --f1-red-dark:#b10400;
+                --f1-gray:#f3f3f3;
+            }
+            body{
+                background: var(--f1-gray);
+            }
+            .topbar{
+                background: var(--f1-black);
+            }
+            .topbar a{
+                color:#fff;
+                text-decoration:none;
+            }
+            .topbar a:hover{
+                text-decoration:underline;
+            }
+            .mainbar{
+                background: var(--f1-red);
+            }
+            .mainbar .nav-link, .mainbar .navbar-brand{
+                color:#fff !important;
+                font-weight:600;
+            }
+            .mainbar .nav-link:hover{
+                color:#fff !important;
+                text-decoration:underline;
+            }
+            .btn-f1{
+                background:#fff;
+                color:var(--f1-red);
+                font-weight:700;
+                border:1px solid rgba(255,255,255,.6);
+            }
+            .btn-f1:hover{
+                background:rgba(255,255,255,.92);
+                color:var(--f1-red-dark);
+            }
+            .search-input{
+                min-width:260px;
+            }
+            @media (max-width: 992px){
+                .search-input{
+                    min-width:180px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <!-- ✅ Fragmento layout: envuelve toda la página y mete contenido dentro -->
+        <div th:fragment="layout(contenido)">
+
+            <!-- FRANJA NEGRA -->
+            <div class="topbar text-light py-2">
+                <div class="container d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">F1Hub</span>
+
+                    <div class="small">
+                        <!-- Home siempre visible -->
+                        <a class="me-3" th:href="@{/}">Home</a>
+
+                        <!-- NO logueado -->
+                        <span th:if="${session.usuario == null}">
+                            <a class="me-3" th:href="@{/usuario/login}">Login</a>
+                            <a class="me-3"
+                               href="/usuario/registro?returnTo=/"
+                               th:href="@{/usuario/registro(returnTo='/')}">
+                                Registro
+                            </a>
+                        </span>
+
+                        <!-- Logueado -->
+                        <span th:if="${session.usuario != null}">
+                            Bienvenido, <strong th:text="${session.usuario.usuario}"></strong>
+                            <span class="mx-2">|</span>
+                            <a th:href="@{/usuario/logout}">Salir</a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FRANJA ROJA -->
+            <nav class="navbar navbar-expand-lg navbar-dark mainbar"
+                 th:if="${hideMainbar == null or hideMainbar == false}">
+                <div class="container">
+
+                    <a class="navbar-brand" th:href="@{/}">Home</a>
+
+                    <!-- Botón burger solo en modo normal -->
+                    <button class="navbar-toggler" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#mainNav"
+                            th:if="${adminSimpleNav == null or adminSimpleNav == false}">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <!-- ✅ MODO NORMAL: menú + buscador -->
+                    <div class="collapse navbar-collapse" id="mainNav"
+                         th:if="${adminSimpleNav == null or adminSimpleNav == false}">
+
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/equipos/listar}">Equipos</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/circuito/lista}">Circuitos</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/calendario/lista}">Calendario</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/votacion/listadoTodasVotaciones}">Votaciones</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/equipos/pilotos}">Pilotos</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" th:href="@{/noticias}">Noticias</a>
+                            </li>
+                            
+                            <!-- RESPONSABLE -->   
+                            <li class="nav-item"
+                                th:if="${session.usuario != null and session.usuario.rol == 'RESPONSABLE'}">
+                                <a class="nav-link" th:href="@{/equipos/mis}">Mis Equipos</a>
+                            </li>
+
+                            <li class="nav-item"
+                                th:if="${session.usuario != null and session.usuario.rol == 'RESPONSABLE'}">
+                                <a class="nav-link" th:href="@{/equipos/simulacion}">Herramientas simulación</a>
+                            </li>
+
+                            <!-- ADMIN -->
+                            <li class="nav-item"
+                                th:if="${session.usuario != null and session.usuario.rol == 'ADMIN'}">
+                                <a class="nav-link" th:href="@{/usuario/admin}">Administración</a>
+                            </li>
+                            <li class="nav-item"
+                                th:if="${session.usuario != null and session.usuario.rol == 'ADMIN'}">
+                                <a class="nav-link" th:href="@{/reportes}">Reportes</a>
+                            </li>
+                        </ul>
+
+                        <!-- Buscador -->
+                        <form class="d-flex gap-2"
+                              th:if="${hideSearch == null or hideSearch == false}"
+                              th:action="@{/equipos/buscar}" method="get">
+
+                            <input class="form-control search-input" type="search" name="q"
+                                   placeholder="Buscar un equipo..." th:value="${param.q}">
+                            <button class="btn btn-f1" type="submit">Buscar</button>
+                        </form>
+                    </div>
+
+                    <!-- ✅ MODO ADMIN SIMPLE: barra roja solo con Home (sin menú ni buscador) -->
+                    <div class="ms-auto"
+                         th:if="${adminSimpleNav != null and adminSimpleNav == true}">
+                        <!-- vacío a propósito -->
+                    </div>
+
+                </div>
+            </nav>
+
+            <!-- CONTENIDO DE CADA PÁGINA -->
+            <div class="container my-4" th:insert="${contenido}"></div>
+
+            <!-- ✅ Bootstrap JS dentro del fragmento para que funcione collapse/offcanvas -->
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        </div>
+
+
+    <!-- FRANJA ROJA -->
+    <nav class="navbar navbar-expand-lg navbar-dark mainbar"
+        th:if="${hideMainbar == null or hideMainbar == false}">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">Home</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/equipos/listar}">Equipos</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/circuito/lista}">Circuitos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/equipos/pilotos}">Pilotos</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/calendario/lista}">Calendario</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/votacion/listadoTodasVotaciones}">Votaciones</a></li>
+
+                    <li class="nav-item"
+                        th:if="${session.usuario != null and session.usuario.rol == 'RESPONSABLE'}">
+                        <a class="nav-link" th:href="@{/equipos/mis}">Mis Equipos</a>
+                    </li>
+                    <li class="nav-item"
+                        th:if="${session.usuario != null and session.usuario.rol == 'RESPONSABLE'}">
+                        <a class="nav-link" th:href="@{/equipos/simulacion}">Herramientas simulacion</a>
+                    </li>
+                    <li class="nav-item"
+                        th:if="${session.usuario != null and session.usuario.rol == 'ADMIN'}">
+                        <a class="nav-link" th:href="@{/reportes}">Reportes</a>
+                    </li>
+                    <li class="nav-item"
+                        th:if="${session.usuario != null and session.usuario.rol == 'ADMIN'}">
+                        <a class="nav-link" th:href="@{/usuario/admin}">Administración</a>
+                    </li>
+                </ul>
+
+                <!-- Se oculta el buscador si hideSearch == true -->
+                <form class="d-flex gap-2"
+                        th:if="${hideSearch == null or hideSearch == false}"
+                        th:action="@{/equipos/buscar}" method="get">
+
+                      <input class="form-control search-input" type="search" name="q"
+                             placeholder="Buscar un equipo..." th:value="${param.q}">
+                      <button class="btn btn-f1" type="submit">Buscar</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO DE CADA PÁGINA -->
+    <div class="container my-4" th:insert="${contenido}"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

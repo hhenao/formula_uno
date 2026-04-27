@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Gestionar Circuitos')}"></head>
+
+<body th:attr="data-base-url=@{/}">
+
+<div th:replace="~{layout :: layout(~{::contenido})}">
+
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Gestionar Circuitos</h1>
+        <div class="text-muted">Administra el catálogo de circuitos</div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" th:href="@{/}">
+          ← Volver al inicio
+        </a>
+
+        <a class="btn btn-danger" th:href="@{/circuito/nuevo}">
+          + Añadir circuito
+        </a>
+      </div>
+    </div>
+
+    <!-- Mensajes (FlashAttributes) -->
+    <div th:if="${msgOk}" class="alert alert-success border-0">
+      <span th:text="${msgOk}">Operación realizada correctamente.</span>
+    </div>
+
+    <div th:if="${msgError}" class="alert alert-danger border-0">
+      <span th:text="${msgError}">Ha ocurrido un error.</span>
+    </div>
+
+    <!-- Empty -->
+    <div th:if="${circuitos == null or circuitos.isEmpty()}"
+         class="alert alert-light border">
+      Todavía no hay circuitos registrados.
+      <div class="mt-2">
+        <a class="btn btn-sm btn-danger" th:href="@{/circuito/nuevo}">
+          + Añadir circuito
+        </a>
+      </div>
+    </div>
+
+    <!-- Lista -->
+    <div th:if="${circuitos != null and !circuitos.isEmpty()}">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+
+          <!-- Toolbar acciones -->
+          <div class="p-3 border-bottom">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div class="me-2">
+                <div class="fw-semibold">Acciones del circuito</div>
+                <div class="text-muted small">Selecciona una fila para habilitar acciones</div>
+              </div>
+
+              <span class="badge rounded-pill bg-light text-dark border ms-auto">
+                Seleccionado: <span id="selectedLabel" class="fw-semibold">—</span>
+              </span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
+              <div class="btn-group" role="group" aria-label="Acciones principales">
+                <a id="btnEditar" class="btn btn-outline-secondary btn-sm disabled" href="#" aria-disabled="true">
+                  Editar
+                </a>
+              </div>
+
+              <div class="ms-auto">
+                <a id="btnEliminar" class="btn btn-outline-danger btn-sm disabled" href="#" aria-disabled="true">
+                  Eliminar
+                </a>
+
+                <!-- POST eliminar -->
+                <form id="formEliminarCircuito"
+                      th:action="@{/circuito/eliminar/0}"
+                      method="post"
+                      style="display:none;">
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla -->
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="tablaCircuitos">
+              <thead class="table-light">
+              <tr>
+                <th style="width:50px;"></th>
+                <th>Nombre</th>
+                <th style="width:130px;">Activo</th>
+                <th>Ciudad</th>
+                <th style="width:220px;">País</th>
+              </tr>
+              </thead>
+
+              <tbody>
+              <tr th:each="c : ${circuitos}"
+                  th:attr="data-circuito-id=${c.idCircuito},
+                           data-circuito-label=${c.nombre} + ' — ' + (c.ciudad != null ? c.ciudad : '-') + ', ' + (c.pais != null ? c.pais : '-') + ' — ' + (c.activo ? 'Activo' : 'Inactivo')">
+                <td>
+                  <input class="form-check-input circuito-radio"
+                         type="radio"
+                         name="circuitoSelected"
+                         th:value="${c.idCircuito}">
+                </td>
+
+                <td>
+                  <div class="fw-semibold" th:text="${c.nombre}">Nombre</div>
+                </td>
+
+                <!-- ✅ Activo -->
+                <td>
+                  <span th:if="${c.activo}" class="badge rounded-pill bg-success">Activo</span>
+                  <span th:unless="${c.activo}" class="badge rounded-pill bg-secondary">Inactivo</span>
+                </td>
+
+                <td th:text="${c.ciudad != null && !#strings.isEmpty(c.ciudad) ? c.ciudad : '-'}">-</td>
+
+                <td th:text="${c.pais != null && !#strings.isEmpty(c.pais) ? c.pais : '-'}">-</td>
+              </tr>
+              </tbody>
+
+            </table>
+          </div>
+
+        </div>
+
+        <div class="card-footer bg-white border-0 p-3 d-flex justify-content-between align-items-center">
+          <a class="btn btn-outline-secondary" th:href="@{/usuario/admin}">Volver</a>
+
+          <span class="badge rounded-pill"
+                style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+            Total: <span class="fw-semibold" th:text="${#lists.size(circuitos)}">0</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script th:src="@{/js/gestionCircuitos.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Crear Votación')}"></head>
+
+<body>
+
+<div th:replace="~{layout :: layout(~{::contenido})}">
+
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Crear Votación</h1>
+        <div class="text-muted">Define la votación y selecciona los pilotos participantes</div>
+      </div>
+
+      <a class="btn btn-outline-secondary" th:href="@{/}">
+        ← Volver
+      </a>
+    </div>
+
+    <!-- Form card -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+
+        <form th:action="@{/votacion/registrarVotacion}"
+              th:object="${crearVotacionDto}"
+              method="post"
+              class="needs-validation"
+              novalidate>
+
+          <!-- Alert errores (si usas BindingResult) -->
+          <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+            Revisa los campos marcados. Hay errores en el formulario.
+          </div>
+
+          <div class="row g-3">
+
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="titulo">Título <span class="text-danger">*</span></label>
+              <input type="text"
+                     id="titulo"
+                     class="form-control"
+                     th:field="*{titulo}"
+                     placeholder="Ej. Piloto del día - GP de España"
+                     required>
+              <div class="invalid-feedback">El título es obligatorio.</div>
+              <div class="text-danger small" th:errors="*{titulo}"></div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="descripcion">Descripción <span class="text-danger">*</span></label>
+              <textarea id="descripcion"
+                        class="form-control"
+                        th:field="*{descripcion}"
+                        rows="3"
+                        placeholder="Describe el objetivo de la votación..."
+                        required></textarea>
+              <div class="invalid-feedback">La descripción es obligatoria.</div>
+              <div class="text-danger small" th:errors="*{descripcion}"></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold" for="limite">Límite <span class="text-danger">*</span></label>
+              <input type="datetime-local"
+                     id="limite"
+                     class="form-control"
+                     th:field="*{limite}"
+                     required>
+              <div class="form-text">Fecha y hora de cierre.</div>
+              <div class="invalid-feedback">El límite es obligatorio.</div>
+              <div class="text-danger small" th:errors="*{limite}"></div>
+            </div>
+
+            <div class="col-12">
+              <div class="d-flex align-items-center justify-content-between">
+                <label class="form-label fw-semibold mb-1" for="pilotosSelect">
+                  Pilotos <span class="text-danger">*</span>
+                </label>
+                <span class="badge bg-secondary" id="pilotosCount">0/10</span>
+              </div>
+
+              <select class="form-select"
+                      th:field="*{pilotosId}"
+                      multiple
+                      size="8"
+                      id="pilotosSelect"
+                      required>
+                <option th:each="p : ${pilotos}"
+                        th:value="${p.id}"
+                        th:text="${p.nombre}">
+                </option>
+              </select>
+
+              <div class="form-text">
+                Selecciona entre <strong>5</strong> y <strong>10</strong> pilotos.
+                Mantén <kbd>Ctrl</kbd> (Windows) o <kbd>Cmd</kbd> (Mac) para selección múltiple.
+              </div>
+
+              <div class="text-danger small mt-1 d-none" id="pilotosError">
+                Debes seleccionar al menos 5 y como máximo 10 pilotos.
+              </div>
+
+              <div class="text-danger small" th:if="${#fields.hasErrors('pilotosId')}" th:errors="*{pilotosId}"></div>
+            </div>
+
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <a class="btn btn-outline-secondary" th:href="@{/}">
+              Cancelar
+            </a>
+            <button type="submit" class="btn btn-danger px-4">
+              Guardar
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('.needs-validation');
+    const select = document.getElementById('pilotosSelect');
+    const error = document.getElementById('pilotosError');
+    const counter = document.getElementById('pilotosCount');
+
+    function selectedCount() {
+      return Array.from(select.selectedOptions).length;
+    }
+
+    function updateUI() {
+      const n = selectedCount();
+      counter.textContent = `${n}/10`;
+
+      const ok = n >= 5 && n <= 10;
+      error.classList.toggle('d-none', ok);
+
+      const reachedMax = n >= 10;
+      Array.from(select.options).forEach(opt => {
+        if (!opt.selected) opt.disabled = reachedMax;
+      });
+    }
+
+    select.addEventListener('change', updateUI);
+    updateUI();
+
+    form.addEventListener('submit', (event) => {
+      const n = selectedCount();
+      const okPilotos = (n >= 5 && n <= 10);
+
+      if (!form.checkValidity() || !okPilotos) {
+        event.preventDefault();
+        event.stopPropagation();
+        error.classList.toggle('d-none', okPilotos);
+      }
+
+      form.classList.add('was-validated');
+    });
+  });
+</script>
+
+</body>
+</html>

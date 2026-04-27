@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="layout :: head('Registro')"></head>
+
+    <body th:replace="layout :: layout(~{::section})">
+        <section>
+
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-6">
+
+                    <div class="p-4 bg-white rounded shadow-sm mb-3">
+                        <h2 class="mb-1 text-center">Registro</h2>
+                        <p class="text-muted text-center mb-0">Crea tu cuenta para acceder a la plataforma</p>
+                    </div>
+
+                    <!-- error de negocio (usuario duplicado, email duplicado, etc.) -->
+                    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+                    <form class="card card-body shadow-sm"
+                          th:action="@{/usuario/registro}"
+                          th:object="${crearUsuario}"
+                          method="post">
+
+                        <!-- ✅ mantiene el origen para volver (login, index o admin) -->
+                        <input type="hidden" name="returnTo"
+                               th:value="${returnTo != null ? returnTo : '/usuario/login'}"
+                               value="/usuario/login"/>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nombre</label>
+                                <input class="form-control"
+                                       th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'"
+                                       type="text" th:field="*{nombre}">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}"
+                                     th:errors="*{nombre}"></div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Usuario</label>
+                                <input class="form-control"
+                                       th:classappend="${#fields.hasErrors('usuario')} ? 'is-invalid'"
+                                       type="text" th:field="*{usuario}">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('usuario')}"
+                                     th:errors="*{usuario}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input class="form-control"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                   type="email" th:field="*{email}">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+                                 th:errors="*{email}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Contraseña</label>
+                            <input class="form-control"
+                                   th:classappend="${#fields.hasErrors('contrasena')} ? 'is-invalid'"
+                                   type="password" th:field="*{contrasena}">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('contrasena')}"
+                                 th:errors="*{contrasena}"></div>
+                            <div class="form-text">Mínimo 6 caracteres (recomendado).</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Rol solicitado</label>
+                            <select class="form-select"
+                                    th:classappend="${#fields.hasErrors('rol')} ? 'is-invalid'"
+                                    th:field="*{rol}">
+                                <option value="AFICIONADO">Aficionado</option>
+                                <option value="RESPONSABLE">Responsable de escudería</option>
+                                <!-- Si NO quieres permitir ADMIN desde registro, borra esta opción -->
+                                <option value="ADMIN" th:if="${returnTo == '/usuario/admin'}">Administrador</option>
+
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('rol')}"
+                                 th:errors="*{rol}"></div>
+
+                            <div class="form-text">
+                                Tu cuenta quedará <strong>pendiente de validación</strong> por un administrador.
+                            </div>
+                        </div>
+
+                        <button class="btn btn-success w-100" type="submit">Crear cuenta</button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <a class="btn btn-outline-secondary"
+                           href="/usuario/login"
+                           th:href="@{${returnTo != null ? returnTo : '/usuario/login'}}">
+                            Volver
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+    </body>
+</html>

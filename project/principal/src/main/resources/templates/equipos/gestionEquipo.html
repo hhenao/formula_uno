@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head th:replace="layout :: head('Gestión del equipo')"></head>
+
+<body>
+
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <!-- ===== CONTENIDO DE ESTA PÁGINA ===== -->
+  <div th:fragment="contenido">
+
+    <!-- Header de la página -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Gestión del Equipo</h1>
+        <div class="text-muted">Administra responsables y define el principal</div>
+      </div>
+
+      <a class="btn btn-outline-secondary" th:href="@{/equipos/mis}">
+        ← Volver a Mis Equipos
+      </a>
+    </div>
+
+    
+    <!-- Mensajes (FlashAttributes) -->
+                    <div th:if="${msgOk}" class="alert alert-success border-0">
+                      <span th:text="${msgOk}">Operación realizada correctamente.</span>
+                    </div>
+
+                    <div th:if="${msgError}" class="alert alert-danger border-0">
+                      <span th:text="${msgError}">Ha ocurrido un error.</span>
+                    </div>
+    
+    <!-- Card principal -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+
+        <!-- Info equipo -->
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+          <div>
+            <h2 class="h4 fw-bold mb-1" th:text="${equipo.nombre}">NombreEquipo</h2>
+            <div class="text-muted">
+              ID: <span class="fw-semibold" th:text="${equipo.idEquipo}">0</span>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <span class="badge rounded-pill"
+                  style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+              Miembros:
+              <span class="fw-semibold"
+                    th:text="${miembros != null ? #lists.size(miembros) : 0}">0</span>
+            </span>
+
+            <span class="badge bg-dark rounded-pill"
+                  th:if="${equipo.responsablePrincipal != null}">
+              Principal: <span th:text="${equipo.responsablePrincipal.nombre}">Nombre</span>
+            </span>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <!-- Form acciones -->
+        <form method="post" th:action="@{/equipos/{id}/gestion/eliminar(id=${equipo.idEquipo})}">
+          <div class="d-flex flex-wrap gap-2 mb-3">
+
+            <!-- Añadir -->
+            <a class="btn btn-success"
+               th:href="@{/equipos/{id}/gestion/agregar(id=${equipo.idEquipo})}">
+              + Añadir miembro
+            </a>
+
+            <!-- Eliminar -->
+            <button class="btn btn-outline-danger"
+                    type="submit"
+                    th:formaction="@{/equipos/{id}/gestion/eliminar(id=${equipo.idEquipo})}"
+                    onclick="return confirm('¿Eliminar el miembro seleccionado?');">
+              Eliminar miembro
+            </button>
+
+            <!-- Hacer principal -->
+            <button class="btn btn-danger"
+                    type="submit"
+                    th:formaction="@{/equipos/{id}/gestion/hacer-principal(id=${equipo.idEquipo})}"
+                    onclick="return confirm('¿Hacer responsable principal al seleccionado?');">
+              Hacer responsable principal
+            </button>
+
+          </div>
+
+          <!-- Mensajes simples opcionales -->
+          <div th:if="${param.msg != null}" class="alert alert-light border">
+            <span class="fw-semibold">Mensaje:</span>
+            <span th:text="${param.msg}">msg</span>
+          </div>
+
+          <!-- Lista miembros -->
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h3 class="h5 fw-bold mb-0">Miembros actuales</h3>
+            <small class="text-muted">Selecciona uno para eliminar o hacerlo principal</small>
+          </div>
+
+          <div th:if="${miembros == null or #lists.isEmpty(miembros)}"
+               class="alert alert-light border mb-0">
+            No hay miembros registrados.
+          </div>
+
+          <div th:if="${miembros != null and !#lists.isEmpty(miembros)}" class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+              <tr>
+                <th style="width: 140px;">Seleccionar</th>
+                <th>Nombre</th>
+                <th style="width: 160px;">Principal</th>
+              </tr>
+              </thead>
+
+              <tbody>
+              <tr th:each="u : ${miembros}">
+                <td>
+                  <div class="form-check">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="usuarioId"
+                           th:value="${u.idUsuario}"
+                           th:id="'m_' + ${u.idUsuario}">
+                    <label class="form-check-label" th:for="'m_' + ${u.idUsuario}">
+                      Elegir
+                    </label>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="fw-semibold" th:text="${u.nombre}">Nombre Usuario</div>
+                  <div class="text-muted small" th:if="${u.email != null}" th:text="${u.email}">email@x.com</div>
+                </td>
+
+                <td>
+                  <span class="badge rounded-pill bg-success"
+                        th:if="${equipo.responsablePrincipal != null and equipo.responsablePrincipal.idUsuario == u.idUsuario}">
+                    ✅ Sí
+                  </span>
+                  <span class="text-muted"
+                        th:if="${equipo.responsablePrincipal == null or equipo.responsablePrincipal.idUsuario != u.idUsuario}">
+                    -
+                  </span>
+                </td>
+              </tr>
+              </tbody>
+
+            </table>
+          </div>
+        </form>
+
+      </div>
+
+      <div class="card-footer bg-white border-0 p-3 d-flex justify-content-end">
+        <a class="btn btn-outline-secondary" th:href="@{/equipos/mis}">Volver</a>
+      </div>
+    </div>
+
+  </div>
+  <!-- ===== FIN CONTENIDO ===== -->
+
+</div>
+
+</body>
+</html>

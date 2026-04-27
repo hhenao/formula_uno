@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="layout :: head('Simulación de combustible')"></head>
+
+<body th:attr="data-base-url=@{/}">
+
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Simulación de combustible</h1>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" th:href="@{/equipos/simulacion}">
+           Volver a herramientas
+        </a>
+      </div>
+    </div>
+
+    <!-- Mensajes (FlashAttributes) -->
+    <div th:if="${msgOk}" class="alert alert-success border-0">
+      <span th:text="${msgOk}">Operación realizada correctamente.</span>
+    </div>
+
+    <div th:if="${msgError}" class="alert alert-danger border-0">
+      <span th:text="${msgError}">Ha ocurrido un error.</span>
+    </div>
+
+    <!-- Empty data -->
+    <div th:if="${coches == null or coches.isEmpty()}"
+         class="alert alert-light border">
+      No hay coches disponibles para simular.
+      <div class="text-muted small mt-1">
+        (Debes tener coches registrados en tu equipo)
+      </div>
+    </div>
+
+    <div th:if="${circuitos == null or circuitos.isEmpty()}"
+         class="alert alert-light border">
+      No hay circuitos disponibles para simular.
+    </div>
+
+    <!-- Contenido -->
+    <div th:if="${coches != null and !coches.isEmpty() and circuitos != null and !circuitos.isEmpty()}">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+
+          <!-- Toolbar -->
+          <div class="p-3 border-bottom">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div class="me-2">
+                <div class="fw-semibold">Parámetros de simulación</div>
+                <div class="text-muted small">Selecciona un coche y un circuito, luego pulsa “Simular”</div>
+              </div>
+            </div>
+
+            <!-- Form -->
+            <form class="mt-3" th:action="@{/equipos/simulacion/combustible}" method="post">
+              <div class="row g-2 align-items-end">
+
+                <div class="col-12 col-md-5">
+                  <label class="form-label fw-semibold">Coche</label>
+                  <select class="form-select" name="idAuto" required>
+                    <option value="" disabled
+                            th:selected="${cocheSeleccionadoId == null}">
+                      - Selecciona un coche -
+                    </option>
+                    <option th:each="a : ${coches}"
+                            th:value="${a.idAuto}"
+                            th:selected="${cocheSeleccionadoId != null and cocheSeleccionadoId == a.idAuto}"
+                            th:text="${a.nombre + ' (' + a.codigo + ')'}">
+                      Coche
+                    </option>
+                  </select>
+                  <div class="text-muted small mt-1">
+                    Consumo (L/100km) se toma del coche seleccionado.
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-5">
+                  <label class="form-label fw-semibold">Circuito</label>
+                  <select class="form-select" name="idCircuito" required>
+                    <option value="" disabled
+                            th:selected="${circuitoSeleccionadoId == null}">
+                      - Selecciona un circuito -
+                    </option>
+                    <option th:each="c : ${circuitos}"
+                            th:value="${c.idCircuito}"
+                            th:selected="${circuitoSeleccionadoId != null and circuitoSeleccionadoId == c.idCircuito}"
+                            th:text="${c.nombre + ' — ' + (c.ciudad != null ? c.ciudad : '-') + ', ' + (c.pais != null ? c.pais : '-') }">
+                      Circuito
+                    </option>
+                  </select>
+                  <div class="text-muted small mt-1">
+                    Se usa longitud y número de vueltas del circuito.
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-2 d-grid">
+                  <button type="submit" class="btn btn-danger"
+                          style="background:#E10600;border-color:#E10600;">
+                    Simular
+                  </button>
+                </div>
+
+              </div>
+            </form>
+          </div>
+
+          <!-- Resultados -->
+          <div class="p-3" th:if="${litrosCarrera != null}">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <div class="fw-semibold">Resultados</div>
+              <span class="badge rounded-pill"
+                    style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+                Combustible
+              </span>
+            </div>
+
+            <div class="row g-3">
+
+              <div class="col-12 col-lg-6">
+                <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                  <div class="card-body">
+                    <div class="fw-semibold mb-1">Selección</div>
+                    <div class="text-muted small">
+                      <div>
+                        <span class="fw-semibold">Coche:</span>
+                        <span th:text="${coche != null ? coche.nombre : '-'}">-</span>
+                        <span class="text-muted" th:if="${coche != null}" th:text="'(' + coche.codigo + ')'"></span>
+                      </div>
+                      <div class="mt-1">
+                        <span class="fw-semibold">Circuito:</span>
+                        <span th:text="${circuito != null ? circuito.nombre : '-'}">-</span>
+                      </div>
+                    </div>
+                    <hr>
+                    <div class="text-muted small">
+                      <div>
+                        <span class="fw-semibold">Consumo (L/100km):</span>
+                        <span th:text="${coche != null ? coche.consumo : '-'}">-</span>
+                      </div>
+                      <div class="mt-1">
+                        <span class="fw-semibold">Longitud (km):</span>
+                        <span th:text="${circuito != null ? circuito.longitud : '-'}">-</span>
+                      </div>
+                      <div class="mt-1">
+                        <span class="fw-semibold">Vueltas:</span>
+                        <span th:text="${circuito != null ? circuito.numeroVueltas : '-'}">-</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                  <div class="card-body">
+                    <div class="fw-semibold mb-1">Cálculo</div>
+                    <div class="text-muted small">
+                      <div class="d-flex justify-content-between">
+                        <span>Litros por vuelta</span>
+                        <span class="fw-semibold" th:text="${litrosPorVuelta}">0.000</span>
+                      </div>
+                      <div class="d-flex justify-content-between mt-2">
+                        <span>Litros para carrera</span>
+                        <span class="fw-semibold" th:text="${litrosCarrera}">0.00</span>
+                      </div>
+                    </div>
+
+                    <hr>
+
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Si aún no hay resultados -->
+          <div class="p-3" th:if="${litrosCarrera == null}">
+            <div class="alert alert-light border mb-0">
+              Selecciona coche y circuito para ver resultados.
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Votar como invitado')}"></head>
+
+<body>
+
+<div th:replace="~{layout :: layout(~{::contenido})}">
+
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Votar como invitado</h1>
+        <div class="text-muted">Ingresa tus datos para registrar tu voto</div>
+      </div>
+
+      <a class="btn btn-outline-secondary"
+         th:href="@{/votacion/verDetalles/{id}(id=${votacionId})}">
+        ← Volver
+      </a>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6">
+
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+
+            <!-- Mensaje de error (negocio) opcional -->
+            <div class="alert alert-danger border-0" th:if="${error}" th:text="${error}"></div>
+
+            <form th:action="@{/votacionIndividual/votarInvitado}"
+                  th:object="${crearVotoInvitado}"
+                  method="post"
+                  class="needs-validation"
+                  novalidate>
+
+              <!-- IDs necesarios para registrar el voto -->
+              <input type="hidden" name="votacionId" th:value="${votacionId}">
+              <input type="hidden" name="pilotoId" th:value="${pilotoId}">
+
+              <!-- Alert errores -->
+              <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+                Revisa los campos marcados. Hay errores en el formulario.
+              </div>
+
+              <div class="row g-3">
+
+                <div class="col-12">
+                  <label for="nombrePublico" class="form-label fw-semibold">
+                    Nombre público
+                  </label>
+                  <input type="text"
+                         id="nombrePublico"
+                         class="form-control"
+                         th:field="*{nombrePublico}"
+                         placeholder="Ej. Emiliano">
+                  <div class="text-danger small" th:errors="*{nombrePublico}"></div>
+                </div>
+
+                <div class="col-12">
+                  <label for="email" class="form-label fw-semibold">
+                    Email
+                  </label>
+                  <input type="email"
+                         id="email"
+                         class="form-control"
+                         th:field="*{email}"
+                         placeholder="ejemplo@correo.com">
+                  <div class="text-danger small" th:errors="*{email}"></div>
+                  <div class="form-text">Usaremos este email para evitar votos duplicados.</div>
+                </div>
+
+              </div>
+
+              <hr class="my-4">
+
+              <div class="d-flex flex-wrap gap-2 justify-content-end">
+                <a class="btn btn-outline-secondary"
+                   th:href="@{/votacion/verDetalles/{id}(id=${votacionId})}">
+                  Cancelar
+                </a>
+
+                <button type="submit" class="btn btn-danger px-4">
+                  Confirmar voto
+                </button>
+              </div>
+
+            </form>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Validación Bootstrap (opcional) -->
+<script>
+  (() => {
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+      }, false);
+    });
+  })();
+</script>
+
+</body>
+</html>

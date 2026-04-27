@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head(${titulo})}"></head>
+
+<body>
+
+<div th:replace="~{layout :: layout(~{::contenido})}">
+
+  <div th:fragment="contenido">
+
+    <style>
+      .brand-red { color:#E10600; }
+      .chip {
+        background: rgba(225, 6, 0, .08);
+        color:#E10600;
+        border:1px solid rgba(225, 6, 0, .18);
+      }
+
+      /* ===== Resultados ===== */
+      .podium-1 { border-left: 6px solid #d4af37 !important; background: #fffdf3; } /* oro */
+      .podium-2 { border-left: 6px solid #c0c0c0 !important; background: #fafafa; } /* plata */
+      .podium-3 { border-left: 6px solid #cd7f32 !important; background: #fff7f0; } /* bronce */
+      .rank-pill { min-width: 44px; text-align:center; }
+
+      /* ===== Avatares pilotos/equipo ===== */
+      .avatar {
+        width: 44px;
+        height: 44px;
+        object-fit: cover;
+        border-radius: 12px;
+        background:#eee;
+        border: 2px solid #fff;
+        box-shadow: 0 4px 14px rgba(0,0,0,.10);
+      }
+      .avatar-sm {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+      }
+      .piloto-row:hover .avatar {
+        transform: scale(1.02);
+        transition: transform .15s ease;
+      }
+      .muted-mini { font-size: .85rem; color:#6c757d; }
+    </style>
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;" th:text="${titulo}">Votación</h1>
+        <div class="text-muted">Detalles de la votación y pilotos participantes</div>
+      </div>
+
+      <a class="btn btn-outline-secondary" th:href="@{/votacion/listadoTodasVotaciones}">
+        ← Volver al listado
+      </a>
+    </div>
+
+    <!-- Mensajes (FlashAttributes) -->
+    <div th:if="${msgOk}" class="alert alert-success border-0">
+      <span th:text="${msgOk}">Operación realizada correctamente.</span>
+    </div>
+
+    <div th:if="${msgError}" class="alert alert-danger border-0">
+      <span th:text="${msgError}">Ha ocurrido un error.</span>
+    </div>
+
+    <!-- Card -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+
+        <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+          <div>
+            <h2 class="h4 fw-bold mb-1" th:text="${votacion.titulo}">Título votación</h2>
+            <div class="text-muted" th:text="${votacion.descripcion}">Descripción</div>
+          </div>
+
+          <span class="badge rounded-pill chip px-3 py-2">
+            Permalink: <span class="fw-semibold" th:text="${votacion.permalink}">mi-permalink</span>
+          </span>
+        </div>
+
+        <hr class="my-3">
+
+        <!-- Tabla info -->
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <tbody>
+              <tr>
+                <th class="text-muted fw-semibold" style="width: 180px;">Título</th>
+                <td th:text="${votacion.titulo}"></td>
+              </tr>
+              <tr>
+                <th class="text-muted fw-semibold">Descripción</th>
+                <td th:text="${votacion.descripcion}"></td>
+              </tr>
+              <tr>
+                <th class="text-muted fw-semibold">Permalink</th>
+                <td><code th:text="${votacion.permalink}">mi-permalink</code></td>
+              </tr>
+              <tr>
+                <th class="text-muted fw-semibold">Límite</th>
+                <td th:text="${#temporals.format(votacion.limite, 'yyyy-MM-dd HH:mm')}">2025-12-18 12:30</td>
+              </tr>
+              <tr>
+                <th class="text-muted fw-semibold">Estado</th>
+                <td>
+                  <span class="badge bg-success" th:if="${!finalizada}">En curso</span>
+                  <span class="badge bg-dark" th:if="${finalizada}">Finalizada</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- ===== RESULTADOS (SOLO SI FINALIZADA) ===== -->
+        <div th:if="${finalizada}">
+          <div class="alert alert-warning border">
+            Esta votación ya finalizó. Aquí están los resultados.
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h3 class="h5 fw-bold mb-0">Resultados</h3>
+            <span class="badge bg-secondary" th:text="${totalVotos}">0</span>
+          </div>
+
+          <div th:if="${resultados != null and !#lists.isEmpty(resultados)}" class="d-flex flex-column gap-2">
+            <div th:each="r, st : ${resultados}"
+                 class="d-flex align-items-center justify-content-between border rounded-3 bg-white px-3 py-2"
+                 th:classappend="${st.index == 0} ? 'podium-1' : (${st.index == 1} ? 'podium-2' : (${st.index == 2} ? 'podium-3' : ''))">
+
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill text-bg-dark px-3 py-2 rank-pill"
+                      th:text="${st.index + 1}">1</span>
+
+                <span class="fw-semibold" th:text="${r.pilotoNombre}">Piloto</span>
+
+                <span class="badge text-bg-light border" th:if="${st.index == 0}">🏆 Oro</span>
+                <span class="badge text-bg-light border" th:if="${st.index == 1}">🥈 Plata</span>
+                <span class="badge text-bg-light border" th:if="${st.index == 2}">🥉 Bronce</span>
+              </div>
+
+              <div class="text-end">
+                <div class="fw-bold" th:text="${r.votos} + ' votos'">0 votos</div>
+                <small class="text-muted"
+                       th:if="${totalVotos > 0}"
+                       th:text="${#numbers.formatDecimal((r.votos * 100.0) / totalVotos, 1, 1)} + '%'">0.0%</small>
+              </div>
+
+            </div>
+          </div>
+
+          <div th:if="${resultados == null or #lists.isEmpty(resultados)}"
+               class="alert alert-light border mb-0">
+            No hay votos registrados.
+          </div>
+
+          <hr class="my-4">
+        </div>
+
+        <!-- ===== PILOTOS (SOLO SI NO FINALIZADA) ===== -->
+        <div th:if="${!finalizada}">
+
+          <div class="d-flex justify-content-end mb-3"
+               th:if="${session.usuario != null and session.usuario.rol == 'AFICIONADO'}">
+            <form th:action="@{/votacionIndividual/eliminar/{votacionId}(votacionId=${votacion.idVotacion})}"
+                  method="post"
+                  class="m-0"
+                  onsubmit="return confirm('¿Seguro que quieres eliminar tu voto de esta votación?');">
+              <button type="submit" class="btn btn-outline-danger btn-sm">
+                Eliminar voto
+              </button>
+            </form>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h3 class="h5 fw-bold mb-0">Pilotos participantes</h3>
+            <span class="badge bg-secondary"
+                  th:text="${votacion.pilotosVotacion != null ? #lists.size(votacion.pilotosVotacion) : 0}">
+              0
+            </span>
+          </div>
+
+          <div th:if="${votacion.pilotosVotacion != null and !#lists.isEmpty(votacion.pilotosVotacion)}"
+               class="d-flex flex-column gap-2">
+
+            <div th:each="p : ${votacion.pilotosVotacion}"
+                 class="piloto-row d-flex align-items-center justify-content-between border rounded-3 bg-white px-3 py-2">
+
+              <!-- IZQUIERDA: logo equipo + foto piloto + nombre -->
+              <div class="d-flex align-items-center gap-3">
+
+                <!-- ✅ Logo del equipo del piloto -->
+                <img class="avatar avatar-sm"
+                     th:src="${p.equipo != null and p.equipo.logo != null and !#strings.isEmpty(p.equipo.logo)}
+                              ? @{/equipos/uploads/{img}(img=${p.equipo.logo})}
+                              : @{/img/placeholder-team.png}"
+                     alt="Logo equipo">
+
+                <!-- ✅ Foto del piloto -->
+                <img class="avatar"
+                     th:src="${p.foto != null and !#strings.isEmpty(p.foto)}
+                              ? @{/pilotos/uploads/{img}(img=${p.foto})}
+                              : @{/img/placeholder-user.png}"
+                     th:alt="${p.nombre} + ' ' + ${p.apellidos}">
+
+                <!-- Texto -->
+                <div>
+                  <div class="fw-semibold" th:text="${p.nombre}">Piloto</div>
+                  <div class="muted-mini" th:text="${p.apellidos}">Apellidos</div>
+                  <div class="muted-mini" th:if="${p.equipo != null}" th:text="${p.equipo.nombre}">Equipo</div>
+                </div>
+              </div>
+
+              <!-- DERECHA: botón votar -->
+              <form th:action="@{/votacionIndividual/{vId}/votar/{pId}(vId=${votacion.idVotacion}, pId=${p.id})}"
+                    method="post"
+                    class="m-0">
+                <button type="submit" class="btn btn-danger btn-sm">Votar</button>
+              </form>
+
+            </div>
+          </div>
+
+          <div th:if="${votacion.pilotosVotacion == null or #lists.isEmpty(votacion.pilotosVotacion)}"
+               class="alert alert-light border mb-0">
+            No hay pilotos disponibles.
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card-footer bg-white border-0 p-3 d-flex justify-content-end">
+        <a class="btn btn-outline-secondary" th:href="@{/votacion/listadoTodasVotaciones}">Volver</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

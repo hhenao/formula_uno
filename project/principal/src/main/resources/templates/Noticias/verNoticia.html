@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head(${noticia.titulo})}"></head>
+
+<body>
+
+<div th:replace="~{layout :: layout(~{::contenido})}">
+
+  <div th:fragment="contenido">
+
+    <h1 class="fw-bold mb-3" th:text="${noticia.titulo}"></h1>
+
+    <img th:if="${noticia.imagen != null}"
+         th:src="@{/noticias/uploads/{img}(img=${noticia.imagen})}"
+         class="img-fluid rounded mb-4"
+         style="max-height:350px;object-fit:cover;">
+
+    <p class="text-muted mb-2">
+      Publicado el <span th:text="${noticia.fechaPublicacion}"></span>
+    </p>
+
+    <p class="fs-5" th:text="${noticia.texto}"></p>
+
+    <a class="btn btn-outline-dark mt-3" th:href="@{/}">← Volver al inicio</a>
+
+  </div>
+
+</div>
+
+</body>
+</html>
+

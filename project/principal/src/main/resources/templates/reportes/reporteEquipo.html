@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="layout :: head('Reporte de Equipo')"></head>
+
+<body>
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Reporte de Equipo</h1>
+        <div class="text-muted">Resumen del equipo: responsables, pilotos, coches y votaciones relacionadas</div>
+      </div>
+
+      <a class="btn btn-outline-secondary" th:href="@{/}">
+        ← Volver al inicio
+      </a>
+    </div>
+
+    <!-- Mensajes -->
+    <div th:if="${msgError}" class="alert alert-danger border-0" th:text="${msgError}"></div>
+
+    <!-- Selector -->
+    <div class="card shadow-sm border-0 mb-3">
+      <div class="card-body">
+        <form th:action="@{/reportes/equipos}" method="get" class="row g-2 align-items-end">
+          <div class="col-12 col-md-6">
+            <label class="form-label fw-semibold">Selecciona un equipo</label>
+            <select class="form-select" name="equipoId" required>
+              <option value="" disabled th:selected="${equipoSel == null}">— Elegir —</option>
+              <option th:each="e : ${equipos}"
+                      th:value="${e.idEquipo}"
+                      th:selected="${equipoSel != null and e.idEquipo == equipoSel.idEquipo}"
+                      th:text="${e.nombre}">
+              </option>
+            </select>
+          </div>
+
+          <div class="col-12 col-md-auto">
+            <button class="btn btn-danger">Ver reporte</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Contenido del reporte -->
+    <div th:if="${equipoSel != null}">
+
+      <!-- KPIs -->
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-md-3">
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+              <div class="text-muted small">Pilotos</div>
+              <div class="h4 fw-bold mb-0" th:text="${equipoSel.pilotos != null ? #lists.size(equipoSel.pilotos) : 0}">0</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-3">
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+              <div class="text-muted small">Coches</div>
+              <div class="h4 fw-bold mb-0" th:text="${equipoSel.coches != null ? #lists.size(equipoSel.coches) : 0}">0</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-3">
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+              <div class="text-muted small">Responsables</div>
+              <div class="h4 fw-bold mb-0" th:text="${equipoSel.responsables != null ? #lists.size(equipoSel.responsables) : 0}">0</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-3">
+          <div class="card shadow-sm border-0">
+            <div class="card-body">
+              <div class="text-muted small">Votaciones relacionadas</div>
+              <div class="h4 fw-bold mb-0" th:text="${votaciones != null ? #lists.size(votaciones) : 0}">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen equipo -->
+      <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <h2 class="h4 fw-bold mb-1" th:text="${equipoSel.nombre}">Equipo</h2>
+              <div class="text-muted">
+                Twitter:
+                <span th:text="${(equipoSel.twitter != null && !#strings.isEmpty(equipoSel.twitter)) ? equipoSel.twitter : '-'}">-</span>
+              </div>
+            </div>
+
+            <span class="badge rounded-pill"
+                  style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+              ID: <span class="fw-semibold" th:text="${equipoSel.idEquipo}">0</span>
+            </span>
+          </div>
+
+          <hr class="my-3">
+
+          <div>
+            <div class="fw-semibold">Responsable principal</div>
+            <div class="text-muted"
+                 th:text="${equipoSel.responsablePrincipal != null ? equipoSel.responsablePrincipal.nombre : '—'}">
+              —
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pilotos -->
+      <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body p-0">
+          <div class="p-3 border-bottom">
+            <div class="fw-semibold">Pilotos del equipo</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+              <tr>
+                <th>Nombre</th>
+                <th>Apellidos</th>
+                <th style="width:160px;">Dorsal</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:if="${equipoSel.pilotos == null or equipoSel.pilotos.isEmpty()}">
+                <td colspan="3" class="text-muted p-3">No hay pilotos asignados.</td>
+              </tr>
+
+              <tr th:each="p : ${equipoSel.pilotos}">
+                <td th:text="${p.nombre}">Nombre</td>
+                <td th:text="${p.apellidos}">Apellidos</td>
+                <td><span class="badge rounded-pill bg-dark" th:text="${p.dorsal}">00</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coches -->
+      <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body p-0">
+          <div class="p-3 border-bottom">
+            <div class="fw-semibold">Coches del equipo</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+              <tr>
+                <th>Nombre</th>
+                <th style="width:160px;">Código</th>
+                <th style="width:140px;">Consumo</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:if="${equipoSel.coches == null or equipoSel.coches.isEmpty()}">
+                <td colspan="3" class="text-muted p-3">No hay coches registrados.</td>
+              </tr>
+
+              <tr th:each="c : ${equipoSel.coches}">
+                <td th:text="${c.nombre}">Coche</td>
+                <td><span class="badge rounded-pill bg-dark" th:text="${c.codigo}">COD</span></td>
+                <td th:text="${c.consumo != null ? c.consumo : '-'}">-</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Votaciones relacionadas -->
+      <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body p-0">
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+            <div class="fw-semibold">Votaciones relacionadas</div>
+            <span class="badge bg-secondary" th:text="${votaciones != null ? #lists.size(votaciones) : 0}">0</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+              <tr>
+                <th>Título</th>
+                <th style="width:220px;">Límite</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:if="${votaciones == null or votaciones.isEmpty()}">
+                <td colspan="2" class="text-muted p-3">No hay votaciones relacionadas.</td>
+              </tr>
+
+              <tr th:each="v : ${votaciones}">
+                <td th:text="${v.titulo}">Votación</td>
+                <td th:text="${#temporals.format(v.limite, 'dd/MM/yyyy HH:mm')}">01/01/2026 12:00</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ranking votos -->
+      <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body p-0">
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+            <div class="fw-semibold">Ranking de pilotos por votos (histórico)</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+              <tr>
+                <th style="width:80px;">#</th>
+                <th>Piloto</th>
+                <th style="width:160px;">Votos</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:if="${ranking == null or ranking.isEmpty()}">
+                <td colspan="3" class="text-muted p-3">No hay votos registrados para pilotos de este equipo.</td>
+              </tr>
+
+              <tr th:each="row, st : ${ranking}">
+                <!-- row[0] = Piloto, row[1] = totalVotos -->
+                <td class="fw-semibold" th:text="${st.index + 1}">1</td>
+                <td th:text="${#strings.concat(row[0].nombre, ' ', row[0].apellidos, ' (#', row[0].dorsal, ')')}">Piloto</td>
+                <td><span class="badge bg-dark" th:text="${row[1]}">0</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Noticias')}"></head>
+
+<body>
+
+<div th:replace="~{layout :: layout(~{::contenido})}">
+
+  <div th:fragment="contenido">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Noticias</h1>
+
+      <a class="btn btn-primary" th:href="@{/noticias/crear}">
+        + Nueva noticia
+      </a>
+    </div>
+
+    <!-- Si no hay noticias -->
+    <div class="alert alert-info" th:if="${#lists.isEmpty(listaNoticias)}">
+      No hay noticias para mostrar.
+    </div>
+
+    <!-- Tabla de noticias -->
+    <div class="card shadow-sm" th:if="${!#lists.isEmpty(listaNoticias)}">
+      <div class="table-responsive">
+        <table class="table table-striped mb-0 align-middle">
+          <thead class="table-dark">
+          <tr>
+            <th style="width:80px;">Imagen</th>
+            <th>Título</th>
+            <th>Permalink</th>
+            <th>Fecha</th>
+            <th style="width:150px;">Acciones</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          <tr th:each="n : ${listaNoticias}">
+
+            <!-- Imagen -->
+            <td>
+              <img th:if="${n.imagen != null}"
+                   th:src="@{/noticias/uploads/{img}(img=${n.imagen})}"
+                   class="img-thumbnail"
+                   style="width:70px;height:50px;object-fit:cover;">
+              <span th:if="${n.imagen == null}">—</span>
+            </td>
+
+            <!-- Título -->
+            <td class="fw-semibold" th:text="${n.titulo}"></td>
+
+            <!-- Permalink -->
+            <td th:text="${n.permalink}"></td>
+
+            <!-- Fecha -->
+            <td th:text="${n.fechaPublicacion}"></td>
+
+            <!-- Acciones -->
+            <td>
+              <a class="btn btn-sm btn-warning"
+                 th:href="@{'/noticias/editar/' + ${n.id}}">
+                Editar
+              </a>
+
+              <form th:action="@{'/noticias/eliminar/' + ${n.id}}"
+                    method="post"
+                    class="d-inline">
+                <button class="btn btn-sm btn-danger"
+                        onclick="return confirm('¿Eliminar noticia?')">
+                  Eliminar
+                </button>
+              </form>
+            </td>
+
+          </tr>
+          </tbody>
+
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

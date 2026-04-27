@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Listado de Equipos')}"></head>
+
+<body>
+
+<div th:replace="~{layout :: layout(~{::contenido})}">
+
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Listado de Equipos</h1>
+        <div class="text-muted">Consulta los equipos registrados y sus responsables</div>
+      </div>
+
+      <a class="btn btn-outline-secondary" th:href="@{/}">
+        ← Volver
+      </a>
+    </div>
+
+    <!-- Empty -->
+    <div th:if="${lista == null or #lists.isEmpty(lista)}"
+         class="alert alert-light border">
+      No hay equipos registrados.
+    </div>
+
+    <!-- Accordion -->
+    <div th:if="${lista != null and !#lists.isEmpty(lista)}">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+          <div class="accordion" id="equiposAccordion">
+
+            <th:block th:each="equipo, st : ${lista}">
+
+              <div class="accordion-item border-0 mb-2">
+                <h2 class="accordion-header" th:attr="id=${'heading-' + equipo.idEquipo}">
+                  <button class="accordion-button collapsed rounded-3 border"
+                          type="button"
+                          data-bs-toggle="collapse"
+                          th:attr="data-bs-target=${'#collapse-' + equipo.idEquipo},
+                                   aria-controls=${'collapse-' + equipo.idEquipo}"
+                          aria-expanded="false">
+
+                    <div class="d-flex align-items-center gap-3 w-100">
+
+                      <!-- Logo -->
+                      <img class="img-thumbnail rounded"
+                           style="width:56px; height:56px; object-fit:cover; background:#eee;"
+                           th:src="${equipo.logo != null and !#strings.isEmpty(equipo.logo)}
+                                   ? @{/equipos/uploads/{img}(img=${equipo.logo})}
+                                   : @{/img/placeholder-team.png}"
+                           alt="logo equipo">
+
+                      <!-- Nombre + responsable -->
+                      <div class="me-auto">
+                        <div class="fw-bold" th:text="${equipo.nombre}">Nombre</div>
+                        <div class="text-muted small">
+                          Responsable:
+                          <span class="fw-semibold"
+                                th:text="${equipo.responsablePrincipal != null ? equipo.responsablePrincipal.nombre : '—'}">—</span>
+                        </div>
+                      </div>
+
+                      <!-- Twitter -->
+                      <span th:if="${equipo.twitter != null and !#strings.isEmpty(equipo.twitter)}"
+                            class="badge rounded-pill bg-dark">
+                        <span th:text="${equipo.twitter}">@twitter</span>
+                      </span>
+                      <span th:if="${equipo.twitter == null or #strings.isEmpty(equipo.twitter)}"
+                            class="text-muted small">—</span>
+
+                      <!-- Conteo pilotos -->
+                      <span class="badge rounded-pill ms-3"
+                            style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);"
+                            th:text="${equipo.pilotos != null ? #lists.size(equipo.pilotos) : 0} + ' pilotos'">
+                        0 pilotos
+                      </span>
+                    </div>
+
+                  </button>
+                </h2>
+
+                <div class="accordion-collapse collapse"
+                     th:attr="id=${'collapse-' + equipo.idEquipo},
+                              aria-labelledby=${'heading-' + equipo.idEquipo}"
+                     data-bs-parent="#equiposAccordion">
+
+                  <div class="accordion-body pt-3">
+
+                    <!-- Si no hay pilotos -->
+                    <div th:if="${equipo.pilotos == null or #lists.isEmpty(equipo.pilotos)}"
+                         class="alert alert-light border mb-0">
+                      Este equipo no tiene pilotos registrados.
+                    </div>
+
+                    <!-- Tabla pilotos -->
+                    <div th:if="${equipo.pilotos != null and !#lists.isEmpty(equipo.pilotos)}"
+                         class="table-responsive">
+                      <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                          <tr>
+                            <th style="width:70px;">Foto</th>
+                            <th>Piloto</th>
+                            <th style="width:130px;">País</th>
+                            <th style="width:220px;">Twitter</th>
+                            <th style="width:120px;">Dorsal</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+
+                          <tr th:each="p : ${equipo.pilotos}">
+                            <td>
+                              <img class="img-thumbnail rounded"
+                                   style="width:48px; height:48px; object-fit:cover; background:#eee;"
+                                   th:src="${p.foto != null and !#strings.isEmpty(p.foto)}
+                                           ? @{/equipos/uploads/{img}(img=${p.foto})}
+                                           : @{/img/placeholder-user.png}"
+                                   alt="foto piloto">
+                            </td>
+
+                            <td>
+                              <div class="fw-semibold"
+                                   th:text="${p.nombre + ' ' + p.apellidos}">Nombre Apellidos</div>
+                              <div class="text-muted small" th:text="${p.siglas}">SIG</div>
+                            </td>
+
+                            <td th:text="${p.pais}">País</td>
+
+                            <td>
+                              <span th:if="${p.twitter != null and !#strings.isEmpty(p.twitter)}"
+                                    class="badge rounded-pill bg-dark">
+                                <span th:text="${p.twitter}">@twitter</span>
+                              </span>
+                              <span th:if="${p.twitter == null or #strings.isEmpty(p.twitter)}"
+                                    class="text-muted">—</span>
+                            </td>
+
+                            <td>
+                              <span class="badge rounded-pill bg-secondary" th:text="${p.dorsal}">44</span>
+                            </td>
+                          </tr>
+
+                        </tbody>
+                      </table>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+            </th:block>
+
+          </div>
+
+        </div>
+
+        <div class="card-footer bg-white border-0 p-3 d-flex justify-content-between align-items-center">
+          <a class="btn btn-outline-secondary" th:href="@{/}">Volver al inicio</a>
+
+          <span class="badge rounded-pill"
+                style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+            Total: <span class="fw-semibold" th:text="${#lists.size(lista)}">0</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Si tu layout NO incluye bootstrap.bundle.js, descomenta esto:
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+-->
+
+</body>
+</html>

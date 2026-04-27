@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="layout :: head('Usuarios')"></head>
+
+    <body th:replace="layout :: layout(~{::section})">
+        <section>
+
+            <div class="container py-4">
+                <div class="d-flex align-items-center justify-content-between mb-3 gap-2 flex-wrap">
+                    <h2 class="mb-0">Listado de Usuarios</h2>
+
+                    <!-- Botón Registrar (con fallback href por si no se procesa Thymeleaf) -->
+                    <a class="btn btn-success"
+                       href="/usuario/registro?returnTo=/usuario/admin"
+                       th:href="@{/usuario/registro(returnTo=${returnTo})}">
+                        + Registrar usuario
+                    </a>
+                </div>
+
+                <table class="table table-bordered table-striped bg-white">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Usuario</th>
+                            <th>Email</th>
+                            <th>Rol</th>
+                            <th>Validado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="u : ${usuarios}">
+                            <td th:text="${u.idUsuario}"></td>
+                            <td th:text="${u.nombre}"></td>
+                            <td th:text="${u.usuario}"></td>
+                            <td th:text="${u.email}"></td>
+                            <td th:text="${u.rol}"></td>
+
+                            <td>
+                                <span class="badge bg-success" th:if="${u.validado}">Sí</span>
+                                <span class="badge bg-secondary" th:if="${!u.validado}">No</span>
+                            </td>
+
+                            <td class="d-flex gap-2">
+                                <!-- ✅ VALIDAR solo si NO está validado -->
+                                <a class="btn btn-sm btn-primary"
+                                   th:if="${!u.validado}"
+                                   th:href="@{/usuario/validar/{id}(id=${u.idUsuario})}">
+                                    Validar
+                                </a>
+
+                                <!-- ✅ ELIMINAR (siempre) -->
+                                <a class="btn btn-sm btn-danger"
+                                   th:if="${!u.validado}"
+                                   th:href="@{/usuario/eliminar/{id}(id=${u.idUsuario})}"
+                                   onclick="return confirm('¿Seguro que deseas eliminar este usuario?');">
+                                    Eliminar
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- ✅ VOLVER al panel admin -->
+                <a class="btn btn-outline-secondary" href="/usuario/admin" th:href="@{${returnTo}}">Volver</a>
+            </div>
+
+        </section>
+    </body>
+</html>

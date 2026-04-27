@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Gestionar Calendario')}"></head>
+
+<body th:attr="data-base-url=@{/}">
+
+<div th:replace="~{layout :: layout(~{::contenido})}">
+
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Gestionar Calendario</h1>
+        <div class="text-muted">Gestiona las fechas del calendario y sus circuitos asociados</div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" th:href="@{/}">
+          ← Volver al inicio
+        </a>
+
+        <a class="btn btn-danger" th:href="@{/calendario/nuevo}">
+          + Añadir evento
+        </a>
+      </div>
+    </div>
+
+    <!-- Empty -->
+    <div th:if="${eventos == null or eventos.isEmpty()}"
+         class="alert alert-light border">
+      Todavía no hay eventos en el calendario.
+      <div class="mt-2">
+        <a class="btn btn-sm btn-danger" th:href="@{/calendario/nuevo}">
+          + Añadir evento
+        </a>
+      </div>
+    </div>
+
+    <!-- Lista -->
+    <div th:if="${eventos != null and !eventos.isEmpty()}">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+
+          <!-- Toolbar acciones -->
+          <div class="p-3 border-bottom">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div class="me-2">
+                <div class="fw-semibold">Acciones del evento</div>
+                <div class="text-muted small">Selecciona una fila para habilitar acciones</div>
+              </div>
+
+              <span class="badge rounded-pill bg-light text-dark border ms-auto">
+                Seleccionado: <span id="selectedLabel" class="fw-semibold">—</span>
+              </span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
+              <div class="btn-group" role="group" aria-label="Acciones principales">
+                <a id="btnEditar" class="btn btn-outline-secondary btn-sm disabled" href="#" aria-disabled="true">
+                  Editar
+                </a>
+              </div>
+
+              <div class="ms-auto">
+                <a id="btnEliminar" class="btn btn-outline-danger btn-sm disabled" href="#" aria-disabled="true">
+                  Eliminar
+                </a>
+
+                <!-- POST eliminar -->
+                <form id="formEliminarEvento"
+                      th:action="@{/calendario/eliminar/0}"
+                      method="post"
+                      style="display:none;">
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla -->
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="tablaCalendario">
+              <thead class="table-light">
+              <tr>
+                <th style="width:50px;"></th>
+                <th style="width:110px;">ID</th>
+                <th style="width:220px;">Fecha y hora</th>
+                <th>Circuito</th>
+                <th style="width:220px;">Ubicación</th>
+              </tr>
+              </thead>
+
+              <tbody>
+              <tr th:each="ev : ${eventos}"
+                  th:attr="data-cal-id=${ev.idCalendario},
+                           data-cal-label=${#temporals.format(ev.fechaYHora, 'dd/MM/yyyy HH:mm')} + ' — ' + ${ev.circuito.nombre}">
+                <td>
+                  <input class="form-check-input cal-radio"
+                         type="radio"
+                         name="calSelected"
+                         th:value="${ev.idCalendario}">
+                </td>
+
+                <td class="fw-semibold" th:text="${ev.idCalendario}">1</td>
+
+                <td>
+                  <span th:text="${#temporals.format(ev.fechaYHora, 'dd/MM/yyyy HH:mm')}">01/01/2026 12:00</span>
+                </td>
+
+                <td>
+                  <div class="fw-semibold" th:text="${ev.circuito.nombre}">Circuito</div>
+                </td>
+
+                <td>
+                  <span th:text="${(ev.circuito.ciudad != null && !#strings.isEmpty(ev.circuito.ciudad)) ? ev.circuito.ciudad : '-'}">-</span>
+                  <span class="text-muted">•</span>
+                  <span th:text="${(ev.circuito.pais != null && !#strings.isEmpty(ev.circuito.pais)) ? ev.circuito.pais : '-'}">-</span>
+                </td>
+              </tr>
+              </tbody>
+
+            </table>
+          </div>
+
+        </div>
+
+        <div class="card-footer bg-white border-0 p-3 d-flex justify-content-between align-items-center">
+          <a class="btn btn-outline-secondary" th:href="@{/}">Volver</a>
+
+          <span class="badge rounded-pill"
+                style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+            Total: <span class="fw-semibold" th:text="${#lists.size(eventos)}">0</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script th:src="@{/js/gestionCalendario.js}" defer></script>
+</body>
+</html>

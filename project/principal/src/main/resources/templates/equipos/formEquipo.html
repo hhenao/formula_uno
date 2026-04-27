@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="layout :: head(${equipo.idEquipo == null} ? 'Crear equipo' : 'Editar equipo')"></head>
+
+<body>
+
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;"
+            th:text="${equipo.idEquipo == null ? 'Crear equipo' : 'Editar equipo'}">
+          Crear equipo
+        </h1>
+
+        <div class="text-muted">
+          <span th:if="${equipo.idEquipo != null}">
+            Editando:
+            <span class="fw-semibold" th:text="${equipo.nombre}">Nombre Equipo</span>
+            <span class="text-muted" th:text="'(#' + ${equipo.idEquipo} + ')'">(#1)</span>
+          </span>
+          <span th:if="${equipo.idEquipo == null}">
+            Completa los datos del equipo.
+          </span>
+        </div>
+      </div>
+
+      <a class="btn btn-outline-secondary" th:href="@{/equipos/mis}">
+        ← Volver a mis equipos
+      </a>
+    </div>
+
+    <!-- Form card -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+
+        <form th:action="${equipo.idEquipo == null} ? @{/equipos/guardar} : @{/equipos/actualizar}"
+              th:object="${equipo}"
+              method="post"
+              enctype="multipart/form-data"
+              class="needs-validation"
+              novalidate>
+
+          <!-- ID solo en modo edición -->
+          <input type="hidden" th:if="${equipo.idEquipo != null}" th:field="*{idEquipo}" />
+
+          <!-- Alert errores -->
+          <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+            Revisa los campos marcados. Hay errores en el formulario.
+          </div>
+
+          <div class="row g-3">
+
+            <!-- Nombre -->
+            <div class="col-12 col-md-6">
+              <label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+              <input type="text"
+                     id="nombre"
+                     class="form-control"
+                     th:field="*{nombre}"
+                     maxlength="100"
+                     required
+                     placeholder="Ej: Red Bull Racing">
+              <div class="invalid-feedback">El nombre es obligatorio.</div>
+              <div class="text-danger small" th:errors="*{nombre}"></div>
+            </div>
+
+            <!-- Twitter -->
+            <div class="col-12 col-md-6">
+              <label for="twitter" class="form-label">Twitter</label>
+              <input type="text"
+                     id="twitter"
+                     class="form-control"
+                     th:field="*{twitter}"
+                     maxlength="50"
+                     placeholder="Ej: @MiEquipo">
+              <div class="text-danger small" th:errors="*{twitter}"></div>
+              <div class="form-text">Opcional.</div>
+            </div>
+
+            <!-- Logo (archivo) -->
+            <div class="col-12">
+              <label for="logoFile" class="form-label">Logo (subir archivo)</label>
+              <input type="file"
+                     id="logoFile"
+                     name="file"
+                     class="form-control"
+                     accept="image/*">
+
+              <!-- Mantener el valor actual en edición si no subes uno nuevo -->
+              <input type="hidden" th:field="*{logo}" />
+
+              <div class="form-text">
+                Opcional. Si subes una imagen, se guardará y se actualizará el logo del equipo.
+              </div>
+
+              <div class="text-danger small" th:errors="*{logo}"></div>
+
+              <!-- Preview logo actual -->
+              <div class="mt-2" th:if="${equipo.logo != null and !#strings.isEmpty(equipo.logo)}">
+                <div class="text-muted small mb-1">Logo actual:</div>
+                <img class="img-thumbnail rounded"
+                     style="max-height:120px;"
+                     th:src="@{'/equipos/uploads/' + ${equipo.logo}}"
+                     th:alt="${equipo.logo}" />
+              </div>
+            </div>
+
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Acciones -->
+          <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <a class="btn btn-outline-secondary" th:href="@{/equipos/mis}">
+              Cancelar
+            </a>
+            <button type="submit" class="btn btn-danger"
+                    th:text="${equipo.idEquipo == null ? 'Guardar equipo' : 'Actualizar equipo'}">
+              Guardar equipo
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Validación Bootstrap (opcional) -->
+<script>
+  (() => {
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+      }, false);
+    });
+  })();
+</script>
+
+</body>
+</html>

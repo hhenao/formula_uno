@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Añadir evento')}"></head>
+
+<body>
+
+<div th:replace="~{layout :: layout(~{::contenido})}">
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Añadir evento</h1>
+        <div class="text-muted">Añade una fecha al calendario (asociada a un circuito)</div>
+      </div>
+
+      <a class="btn btn-outline-secondary" th:href="@{/calendario/gestion}">
+        ← Volver al calendario
+      </a>
+    </div>
+
+    <!-- Form card -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+
+        <form th:action="@{/calendario/nuevo}"
+              th:object="${crearEvento}"
+              method="post"
+              class="needs-validation"
+              novalidate>
+
+          <!-- Alert errores -->
+          <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+            Revisa los campos marcados. Hay errores en el formulario.
+          </div>
+
+          <div class="row g-3">
+            <!-- Fecha y hora -->
+            <div class="col-12 col-md-6">
+              <label for="fechaYHora" class="form-label">Fecha y hora <span class="text-danger">*</span></label>
+              <input type="datetime-local"
+                     id="fechaYHora"
+                     class="form-control"
+                     th:field="*{fechaYHora}"
+                     required>
+              <div class="invalid-feedback">La fecha y hora son obligatorias.</div>
+              <div class="text-danger small" th:errors="*{fechaYHora}"></div>
+              <div class="form-text">Formato local del navegador.</div>
+            </div>
+
+            <!-- Circuito -->
+            <div class="col-12 col-md-6">
+              <label for="idCircuito" class="form-label">Circuito <span class="text-danger">*</span></label>
+              <select id="idCircuito"
+                      class="form-select"
+                      th:field="*{circuito.idCircuito}"
+                      required>
+                <option value="" selected disabled>— Selecciona un circuito —</option>
+                <option th:each="c : ${circuitos}"
+                        th:value="${c.idCircuito}"
+                        th:text="${c.nombre + ' — ' + (c.ciudad != null ? c.ciudad : '-') + ', ' + (c.pais != null ? c.pais : '-') }">
+                  Circuito
+                </option>
+              </select>
+              <div class="invalid-feedback">Debes seleccionar un circuito.</div>
+              <div class="text-danger small" th:errors="*{circuito.idCircuito}"></div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Acciones -->
+          <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <a class="btn btn-outline-secondary" th:href="@{/calendario/gestion}">
+              Cancelar
+            </a>
+            <button type="submit" class="btn btn-danger">
+              Guardar evento
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  (() => {
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+      }, false);
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="layout :: head('Panel Administración')"></head>
+
+    <body th:replace="layout :: layout(~{::section})">
+        <section>
+
+    <div class="container py-4">
+
+
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h2 class="mb-0">Panel de Administración</h2>
+
+                    <!-- 🍔 Botón Offcanvas (abre/cierra) -->
+                    <button class="btn btn-danger"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#adminOffcanvas"
+                            aria-controls="adminOffcanvas">
+                        ☰ Opciones
+                    </button>
+                </div>
+
+                <div class="p-4 bg-white rounded shadow-sm">
+                    <p class="mb-0">
+                        Selecciona una opción del menú lateral para gestionar el sistema.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- ✅ Offcanvas lateral izquierdo -->
+            <div class="offcanvas offcanvas-start" tabindex="-1" id="adminOffcanvas" aria-labelledby="adminOffcanvasLabel">
+                <div class="offcanvas-header">
+                    <h5 class="offcanvas-title" id="adminOffcanvasLabel">Opciones Admin</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+                </div>
+
+                <div class="offcanvas-body p-0">
+                    <div class="list-group list-group-flush">
+                        <a class="list-group-item list-group-item-action"
+                           href="/usuario/listar?returnTo=/usuario/admin"
+                           th:href="@{/usuario/listar(returnTo='/usuario/admin')}">
+                            👤 Gestión de usuarios
+                        </a>
+                        <a class="list-group-item list-group-item-action" th:href="@{/circuito/gestion}">
+                            🏁 Gestión de circuitos
+                        </a>
+                        <a class="list-group-item list-group-item-action" th:href="@{/calendario/gestion}">
+                            📅 Gestión calendario
+                        </a>
+
+                        <a class="list-group-item list-group-item-action"  th:href="@{/votacion/listadoTodasVotaciones}">
+                            🗳️ Gestion votaciones
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </body>
+</html>

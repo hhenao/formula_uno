@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Editar circuito')}"></head>
+
+<body>
+
+<div th:replace="~{layout :: layout(~{::contenido})}">
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Editar circuito</h1>
+        <div class="text-muted">
+          Circuito ID:
+          <span class="fw-semibold" th:text="${idCircuito}">1</span>
+        </div>
+      </div>
+
+      <a class="btn btn-outline-secondary" th:href="@{/circuito/gestion}">
+        ← Volver a circuitos
+      </a>
+    </div>
+
+    <!-- Form card -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+
+        <form th:action="@{/circuito/editar/{idCircuito}(idCircuito=${idCircuito})}"
+              th:object="${editarCircuito}"
+              method="post"
+              class="needs-validation"
+              novalidate>
+
+          <!-- Alert errores -->
+          <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+            Revisa los campos marcados. Hay errores en el formulario.
+          </div>
+
+          <!-- Nombre + Ciudad + País -->
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+              <input type="text"
+                     id="nombre"
+                     class="form-control"
+                     th:field="*{nombre}"
+                     maxlength="255"
+                     required>
+              <div class="invalid-feedback">El nombre es obligatorio.</div>
+              <div class="text-danger small" th:errors="*{nombre}"></div>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label for="ciudad" class="form-label">Ciudad</label>
+              <input type="text"
+                     id="ciudad"
+                     class="form-control"
+                     th:field="*{ciudad}"
+                     maxlength="255">
+              <div class="text-danger small" th:errors="*{ciudad}"></div>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label for="pais" class="form-label">País</label>
+              <input type="text"
+                     id="pais"
+                     class="form-control"
+                     th:field="*{pais}"
+                     maxlength="255">
+              <div class="text-danger small" th:errors="*{pais}"></div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Imagen + Nº vueltas -->
+          <div class="row g-3">
+            <div class="col-12 col-md-8">
+              <label for="imagen" class="form-label">Imagen (URL o ruta)</label>
+              <input type="text"
+                     id="imagen"
+                     class="form-control"
+                     th:field="*{imagen}"
+                     maxlength="255">
+              <div class="text-danger small" th:errors="*{imagen}"></div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="numeroVueltas" class="form-label">Número de vueltas</label>
+              <input type="number"
+                     id="numeroVueltas"
+                     class="form-control"
+                     th:field="*{numeroVueltas}"
+                     min="0"
+                     step="1">
+              <div class="text-danger small" th:errors="*{numeroVueltas}"></div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Longitud + Curvas -->
+          <div class="row g-3">
+            <div class="col-12 col-md-4">
+              <label for="longitud" class="form-label">Longitud (km)</label>
+              <input type="number"
+                     id="longitud"
+                     class="form-control"
+                     th:field="*{longitud}"
+                     min="0"
+                     step="0.001">
+              <div class="text-danger small" th:errors="*{longitud}"></div>
+              <div class="form-text">Hasta 3 decimales.</div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="curvasLentas" class="form-label">Curvas lentas</label>
+              <input type="number"
+                     id="curvasLentas"
+                     class="form-control"
+                     th:field="*{curvasLentas}"
+                     min="0"
+                     step="1">
+              <div class="text-danger small" th:errors="*{curvasLentas}"></div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="curvasMedias" class="form-label">Curvas medias</label>
+              <input type="number"
+                     id="curvasMedias"
+                     class="form-control"
+                     th:field="*{curvasMedias}"
+                     min="0"
+                     step="1">
+              <div class="text-danger small" th:errors="*{curvasMedias}"></div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="curvasRapidas" class="form-label">Curvas rápidas</label>
+              <input type="number"
+                     id="curvasRapidas"
+                     class="form-control"
+                     th:field="*{curvasRapidas}"
+                     min="0"
+                     step="1">
+              <div class="text-danger small" th:errors="*{curvasRapidas}"></div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Acciones -->
+          <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <a class="btn btn-outline-secondary" th:href="@{/circuito/gestion}">
+              Cancelar
+            </a>
+            <button type="submit" class="btn btn-danger">
+              Guardar cambios
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  (() => {
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+      }, false);
+    });
+  })();
+</script>
+
+</body>
+</html>

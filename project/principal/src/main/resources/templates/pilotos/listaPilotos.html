@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="layout :: head('Pilotos')"></head>
+
+<body>
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <div th:fragment="contenido">
+
+    <style>
+      .brand-red { color:#E10600; }
+      .avatar {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+        border-radius: 14px;
+        background:#eee;
+        border: 2px solid #fff;
+        box-shadow: 0 4px 14px rgba(0,0,0,.10);
+      }
+      .avatar-sm {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+      }
+      .pilot-card:hover .avatar {
+        transform: scale(1.02);
+        transition: transform .15s ease;
+      }
+      .muted-mini { font-size: .85rem; color:#6c757d; }
+    </style>
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1 brand-red">Pilotos</h1>
+        <div class="text-muted">Listado completo de pilotos con foto y logo del equipo</div>
+      </div>
+
+      <a class="btn btn-outline-secondary" th:href="@{/}">
+        ← Volver al inicio
+      </a>
+    </div>
+
+    <!-- Empty -->
+    <div th:if="${pilotos == null or pilotos.isEmpty()}" class="alert alert-light border">
+      No hay pilotos registrados.
+    </div>
+
+    <!-- Grid -->
+    <div th:if="${pilotos != null and !pilotos.isEmpty()}">
+      <div class="row g-3">
+
+        <div class="col-12 col-md-6 col-lg-4" th:each="p : ${pilotos}">
+          <div class="pilot-card card shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+
+              <!-- ✅ Logo equipo -->
+              <img class="avatar avatar-sm"
+                   th:src="${p.equipo != null and p.equipo.logo != null and !#strings.isEmpty(p.equipo.logo)}
+                            ? @{/equipos/uploads/{img}(img=${p.equipo.logo})}
+                            : @{/img/placeholder-team.png}"
+                   alt="Logo equipo">
+
+              <!-- ✅ Foto piloto -->
+              <img class="avatar"
+                   th:src="${p.foto != null and !#strings.isEmpty(p.foto)}
+                            ? @{/equipos/uploads/{img}(img=${p.foto})}
+                            : @{/img/placeholder-user.png}"
+                   th:alt="${p.nombre} + ' ' + ${p.apellidos}">
+
+              <!-- Info -->
+              <div class="w-100">
+                <div class="d-flex align-items-start justify-content-between gap-2">
+                  <div>
+                    <div class="fw-bold" th:text="${p.nombre} + ' ' + ${p.apellidos}">
+                      Nombre Apellidos
+                    </div>
+                    <div class="muted-mini">
+                      <span th:text="${p.pais}">País</span>
+                      <span class="text-muted">•</span>
+                      <span th:text="${p.siglas}">SIG</span>
+                    </div>
+                  </div>
+
+                  <span class="badge rounded-pill bg-dark" th:text="${p.dorsal}">00</span>
+                </div>
+
+                <div class="mt-1 muted-mini">
+                  Equipo:
+                  <span class="fw-semibold"
+                        th:text="${p.equipo != null ? p.equipo.nombre : 'Sin equipo'}">
+                    Sin equipo
+                  </span>
+                </div>
+
+                <div class="mt-2" th:if="${p.twitter != null and !#strings.isEmpty(p.twitter)}">
+                  <span class="badge rounded-pill bg-light text-dark border" th:text="${p.twitter}">
+                    @twitter
+                  </span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="mt-3 text-end">
+        <span class="badge rounded-pill"
+              style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+          Total: <span class="fw-semibold" th:text="${#lists.size(pilotos)}">0</span>
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

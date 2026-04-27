@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="layout :: head('Herramientas de simulación')"></head>
+
+<body th:attr="data-base-url=@{/}">
+
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <div th:fragment="contenido">
+
+    <!-- ====== HEADER (MISMO ESTILO QUE TU EJEMPLO) ====== -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Herramientas de simulación</h1>
+        <div class="text-muted">Gestiona y ejecuta simulaciones de combustible y ERS para coche + circuito</div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" th:href="@{/}">
+          Volver al inicio
+        </a>
+      </div>
+    </div>
+
+    <!-- ====== MENSAJES (FLASH ATTRIBUTES) ====== -->
+    <div th:if="${msgOk}" class="alert alert-success border-0">
+      <span th:text="${msgOk}">Operación realizada correctamente.</span>
+    </div>
+
+    <div th:if="${msgError}" class="alert alert-danger border-0">
+      <span th:text="${msgError}">Ha ocurrido un error.</span>
+    </div>
+
+    <!-- ====== CONTENIDO PRINCIPAL ====== -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-0">
+
+        <!-- Toolbar/Intro -->
+        <div class="p-3 border-bottom">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="me-2">
+              <div class="fw-semibold">Herramientas disponibles</div>
+              <div class="text-muted small">Elige una herramienta para abrirla y realizar la simulación</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Cards -->
+        <div class="p-3">
+          <div class="row g-3">
+
+            <!-- Combustible -->
+            <div class="col-12 col-lg-6">
+              <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body p-3 d-flex flex-column">
+
+                  <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                      <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="badge rounded-pill"
+                              style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+                          Combustible
+                        </span>
+                      </div>
+
+                      <div class="fw-semibold fs-5">Simulación de consumo</div>
+                      <div class="text-muted small">
+                        Calcula litros/vuelta y litros necesarios para completar la carrera según el circuito.
+                      </div>
+                    </div>
+                  </div>
+
+                  <hr class="my-3">
+
+                  <ul class="text-muted small mb-3">
+                    <li>Entradas: coche (L/100km), circuito (longitud y nº de vueltas)</li>
+                    <li>Salida: litros por vuelta y combustible total recomendado</li>
+                  </ul>
+
+                  <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a class="btn btn-danger"
+                       style="background:#E10600;border-color:#E10600;"
+                       th:href="@{/equipos/simulacion/combustible}">
+                      Abrir herramienta
+                    </a>
+
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- ERS -->
+            <div class="col-12 col-lg-6">
+              <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body p-3 d-flex flex-column">
+
+                  <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                      <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="badge rounded-pill"
+                              style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+                          ERS
+                        </span>
+                      </div>
+
+                      <div class="fw-semibold fs-5">Simulación de recuperación</div>
+                      <div class="text-muted small">
+                        Estima energía recuperada por vuelta y vueltas necesarias para cargar la batería según modo.
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <hr class="my-3">
+
+                  <ul class="text-muted small mb-3">
+                    <li>Entradas: coche (kWh/curva), circuito (curvas por tipo), modo de conducción</li>
+                    <li>Salida: energía por vuelta (con límite) y vueltas para completar carga</li>
+                  </ul>
+
+                  <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a class="btn btn-danger"
+                       style="background:#E10600;border-color:#E10600;"
+                       th:href="@{/equipos/simulacion/ers}">
+                      Abrir herramienta
+                    </a>
+
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Nota inferior -->
+          <div class="alert alert-light border mt-3 mb-0">
+            <div class="fw-semibold">Nota</div>
+            <div class="text-muted small">
+              Estas herramientas no modifican datos del sistema: solo calculan resultados a partir de parámetros del coche y del circuito.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Footer estilo tu ejemplo -->
+      <div class="card-footer bg-white border-0 p-3 d-flex justify-content-between align-items-center">
+        <a class="btn btn-outline-secondary" th:href="@{/}">Volver</a>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

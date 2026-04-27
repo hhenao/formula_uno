@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="layout :: head('Reportes')"></head>
+
+<body th:attr="data-base-url=@{/}">
+
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <div th:fragment="contenido">
+
+    <!-- ====== HEADER (MISMO ESTILO QUE TU EJEMPLO) ====== -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Reportes</h1>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" th:href="@{/}">
+          Volver al inicio
+        </a>
+      </div>
+    </div>
+
+    <!-- Mensajes (FlashAttributes) -->
+    <div th:if="${msgOk}" class="alert alert-success border-0">
+      <span th:text="${msgOk}">Operación realizada correctamente.</span>
+    </div>
+
+    <div th:if="${msgError}" class="alert alert-danger border-0">
+      <span th:text="${msgError}">Ha ocurrido un error.</span>
+    </div>
+
+    <!-- ====== CARD CONTENEDORA ====== -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-0">
+
+        <!-- Toolbar -->
+        <div class="p-3 border-bottom">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="me-2">
+              <div class="fw-semibold">Reportes disponibles</div>
+              <div class="text-muted small">Selecciona un reporte para abrirlo</div>
+            </div>
+
+            <span class="badge rounded-pill bg-light text-dark border ms-auto">
+              Total: <span class="fw-semibold">3</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Tarjetas -->
+        <div class="p-3">
+          <div class="row g-3">
+
+            <!-- Reporte 1: Equipos -->
+            <div class="col-12 col-lg-4">
+              <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body p-3 d-flex flex-column">
+
+                  <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                      <span class="badge rounded-pill"
+                            style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+                        Equipos
+                      </span>
+
+                      <div class="fw-semibold fs-5 mt-2">Reporte completo de equipos</div>
+                      <div class="text-muted small">
+                        Resumen general por equipo (coches, pilotos, responsables, etc.).
+                      </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-center"
+                         style="width:44px;height:44px;border-radius:12px;background:rgba(225,6,0,.08);">
+                      <span style="font-size:18px;color:#E10600;">👥</span>
+                    </div>
+                  </div>
+
+                  <hr class="my-3">
+
+                  <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a class="btn btn-danger"
+                       style="background:#E10600;border-color:#E10600;"
+                       th:href="@{/reportes/equipos}">
+                      Abrir reporte
+                    </a>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- Reporte 2: ERS -->
+            <div class="col-12 col-lg-4">
+              <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body p-3 d-flex flex-column">
+
+                  <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                      <span class="badge rounded-pill"
+                            style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+                        ERS
+                      </span>
+
+                      <div class="fw-semibold fs-5 mt-2">Reporte de ERS</div>
+                      <div class="text-muted small">
+                        Comparativas y métricas de recuperación de energía por coche/circuito.
+                      </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-center"
+                         style="width:44px;height:44px;border-radius:12px;background:rgba(225,6,0,.08);">
+                      <span style="font-size:18px;color:#E10600;">⚡</span>
+                    </div>
+                  </div>
+
+                  <hr class="my-3">
+
+                  <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a class="btn btn-danger"
+                       style="background:#E10600;border-color:#E10600;"
+                       th:href="@{/reportes/ers}">
+                      Abrir reporte
+                    </a>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- Reporte 3: Votaciones -->
+            <div class="col-12 col-lg-4">
+              <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body p-3 d-flex flex-column">
+
+                  <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                      <span class="badge rounded-pill"
+                            style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+                        Votaciones
+                      </span>
+
+                      <div class="fw-semibold fs-5 mt-2">Reporte de votaciones</div>
+                      <div class="text-muted small">
+                        Estadísticas por rango de días: participación por votación y piloto más votado.
+                      </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-center"
+                         style="width:44px;height:44px;border-radius:12px;background:rgba(225,6,0,.08);">
+                      <span style="font-size:18px;color:#E10600;">🗳️</span>
+                    </div>
+                  </div>
+
+                  <hr class="my-3">
+
+                  <div class="mt-auto d-flex flex-wrap gap-2">
+                    <a class="btn btn-danger"
+                       style="background:#E10600;border-color:#E10600;"
+                       th:href="@{/reportes/votaciones}">
+                      Abrir reporte
+                    </a>
+
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="alert alert-light border mt-3 mb-0">
+            <div class="fw-semibold">Nota</div>
+            <div class="text-muted small">
+              Los reportes pueden incluir filtros por día. El sistema puede guardar fecha/hora de eventos a modo de auditoría.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="card-footer bg-white border-0 p-3 d-flex justify-content-between align-items-center">
+        <a class="btn btn-outline-secondary" th:href="@{/}">Volver</a>
+
+        <span class="badge rounded-pill"
+              style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+          Módulo: <span class="fw-semibold">Reportes</span>
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

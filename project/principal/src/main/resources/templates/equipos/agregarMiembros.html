@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="layout :: head('Añadir miembros')"></head>
+
+<body>
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <div th:fragment="contenido">
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Añadir miembros</h1>
+        <div class="text-muted">
+          Equipo: <span class="fw-semibold" th:text="${equipo.nombre}">Equipo</span>
+          · ID: <span class="fw-semibold" th:text="${equipo.idEquipo}">0</span>
+        </div>
+      </div>
+
+      <a class="btn btn-outline-secondary"
+         th:href="@{/equipos/{id}/gestion(id=${equipo.idEquipo})}">
+        ← Volver a Gestión
+      </a>
+    </div>
+
+    <div th:if="${param.msg != null}" class="alert alert-light border">
+      <span class="fw-semibold">Mensaje:</span>
+      <span th:text="${param.msg}">msg</span>
+    </div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+
+        <h2 class="h5 fw-bold mb-3">Responsables disponibles</h2>
+
+        <div th:if="${disponibles == null or #lists.isEmpty(disponibles)}"
+             class="alert alert-light border mb-0">
+          No hay responsables disponibles para añadir.
+        </div>
+
+        <form th:if="${disponibles != null and !#lists.isEmpty(disponibles)}"
+              method="post"
+              th:action="@{/equipos/{id}/gestion/agregar(id=${equipo.idEquipo})}">
+
+          <!-- Si usas Spring Security CSRF, descomenta esto:
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+          -->
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-3">
+              <thead class="table-light">
+              <tr>
+                <th style="width: 120px;">Seleccionar</th>
+                <th>Nombre</th>
+                <th style="width: 260px;">Email</th>
+              </tr>
+              </thead>
+
+              <tbody>
+              <tr th:each="u : ${disponibles}">
+                <td>
+                  <div class="form-check">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="usuarioIds"
+                           th:value="${u.idUsuario}"
+                           th:id="'u_' + ${u.idUsuario}">
+                    <label class="form-check-label" th:for="'u_' + ${u.idUsuario}">
+                      Añadir
+                    </label>
+                  </div>
+                </td>
+
+                <td class="fw-semibold" th:text="${u.nombre}">Nombre</td>
+
+                <td>
+                  <span th:text="${u.email != null ? u.email : '-'}">email</span>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-danger">
+              Guardar miembros seleccionados
+            </button>
+
+            <a class="btn btn-outline-secondary"
+               th:href="@{/equipos/{id}/gestion(id=${equipo.idEquipo})}">
+              Cancelar
+            </a>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

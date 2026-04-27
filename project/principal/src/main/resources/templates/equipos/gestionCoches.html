@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+    <head th:replace="layout :: head('Gestionar Coches')"></head>
+
+    <body th:attr="data-base-url=@{/}">
+
+        <div th:replace="layout :: layout(~{::contenido})">
+
+            <div th:fragment="contenido">
+
+                <!-- Header -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                    <div>
+                        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Gestionar Coches</h1>
+                        <div class="text-muted">
+                            Equipo:
+                            <span class="fw-semibold" th:text="${equipo.nombre}">Nombre Equipo</span>
+                            <span class="text-muted" th:text="'(#' + ${equipo.idEquipo} + ')'">(#1)</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-outline-secondary" th:href="@{/equipos/mis}">
+                            ← Volver a Mis Equipos
+                        </a>
+
+                        <a class="btn btn-danger"
+                           th:href="@{/equipos/{equipoId}/coches/nuevo(equipoId=${equipo.idEquipo})}">
+                            + Añadir coche
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Empty -->
+                <div th:if="${coches == null or #lists.isEmpty(coches)}"
+                     class="alert alert-light border">
+                    Este equipo todavía no tiene coches registrados.
+                    <div class="mt-2">
+                        <a class="btn btn-sm btn-danger"
+                           th:href="@{/equipos/{equipoId}/coches/nuevo(equipoId=${equipo.idEquipo})}">
+                            + Añadir coche
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Lista -->
+                <div th:if="${coches != null and !#lists.isEmpty(coches)}">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-0">
+
+                            <!-- ✅ Toolbar acciones -->
+                            <div class="p-3 border-bottom">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <div class="me-2">
+                                        <div class="fw-semibold">Acciones del coche</div>
+                                        <div class="text-muted small">Selecciona una fila para habilitar acciones</div>
+                                    </div>
+
+                                    <span class="badge rounded-pill bg-light text-dark border ms-auto">
+                                        Seleccionado: <span id="selectedLabel" class="fw-semibold">—</span>
+                                    </span>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
+                                    <div class="btn-group" role="group" aria-label="Acciones principales">
+                                        <a id="btnEditar" class="btn btn-outline-secondary btn-sm disabled" href="#" aria-disabled="true">
+                                            Editar
+                                        </a>
+                                    </div>
+
+                                    <div class="ms-auto">
+                                        <a id="btnEliminar" class="btn btn-outline-danger btn-sm disabled" href="#" aria-disabled="true">
+                                            Eliminar
+                                        </a>
+                                        <form id="formEliminarCoche"
+                                              th:action="@{/equipos/{equipoId}/coches/eliminar/0(equipoId=${equipo.idEquipo})}"
+                                              method="post"
+                                              style="display:none;">
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ✅ Tabla -->
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0" id="tablaCoches"
+                                       th:attr="data-equipo-id=${equipo.idEquipo}">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th style="width:50px;"></th>
+                                            <th style="width:90px;">ID</th>
+                                            <th>Nombre</th>
+                                            <th style="width:140px;">Código</th>
+                                            <th style="width:150px;">ERS Lenta</th>
+                                            <th style="width:150px;">ERS Media</th>
+                                            <th style="width:150px;">ERS Rápida</th>
+                                            <th style="width:130px;">Consumo</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        <tr th:each="c : ${coches}"
+                                            th:attr="data-auto-id=${c.idAuto}, data-auto-label=${c.nombre} + ' (' + ${c.codigo} + ')'">
+                                            <td>
+                                                <input class="form-check-input coche-radio"
+                                                       type="radio"
+                                                       name="cocheSelected"
+                                                       th:value="${c.idAuto}">
+                                            </td>
+
+                                            <td class="fw-semibold" th:text="${c.idAuto}">1</td>
+
+                                            <td>
+                                                <div class="fw-semibold" th:text="${c.nombre}">Coche</div>
+                                            </td>
+
+                                            <td>
+                                                <span class="badge rounded-pill bg-dark" th:text="${c.codigo}">COD</span>
+                                            </td>
+
+                                            <td th:text="${c.ersCurvaLenta != null ? c.ersCurvaLenta : '-'}">-</td>
+                                            <td th:text="${c.ersCurvaMedia != null ? c.ersCurvaMedia : '-'}">-</td>
+                                            <td th:text="${c.ersCurvaRapida != null ? c.ersCurvaRapida : '-'}">-</td>
+                                            <td th:text="${c.consumo != null ? c.consumo : '-'}">-</td>
+                                        </tr>
+                                    </tbody>
+
+                                </table>
+                            </div>
+
+                        </div>
+
+                        <div class="card-footer bg-white border-0 p-3 d-flex justify-content-between align-items-center">
+                            <a class="btn btn-outline-secondary" th:href="@{/equipos/mis}">Volver</a>
+
+                            <span class="badge rounded-pill"
+                                  style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+                                Total: <span class="fw-semibold" th:text="${#lists.size(coches)}">0</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- JS externo -->
+        <script th:src="@{/js/gestionCoches.js}" defer></script>
+    </body>
+</html>

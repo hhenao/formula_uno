@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="layout :: head('Añadir piloto')"></head>
+
+<body>
+
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Añadir piloto</h1>
+        <div class="text-muted">
+          Equipo:
+          <span class="fw-semibold" th:text="${equipo.nombre}">Nombre Equipo</span>
+          <span class="text-muted" th:text="'(#' + ${equipo.idEquipo} + ')'">(#1)</span>
+        </div>
+      </div>
+
+      <a class="btn btn-outline-secondary"
+         th:href="@{/equipos/{equipoId}/pilotos(equipoId=${equipo.idEquipo})}">
+        ← Volver a pilotos
+      </a>
+    </div>
+
+    <!-- Form card -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+
+        <form th:action="@{/equipos/{equipoId}/pilotos/nuevo(equipoId=${equipo.idEquipo})}"
+              th:object="${pilotoForm}"
+              method="post"
+              enctype="multipart/form-data"
+              class="needs-validation"
+              novalidate>
+
+          <!-- Alert errores -->
+          <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+            Revisa los campos marcados. Hay errores en el formulario.
+          </div>
+
+          <!-- Nombre + Apellidos -->
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+              <input type="text"
+                     id="nombre"
+                     class="form-control"
+                     th:field="*{nombre}"
+                     maxlength="100"
+                     required
+                     placeholder="Ej: Lewis">
+              <div class="invalid-feedback">El nombre es obligatorio.</div>
+              <div class="text-danger small" th:errors="*{nombre}"></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="apellidos" class="form-label">Apellidos <span class="text-danger">*</span></label>
+              <input type="text"
+                     id="apellidos"
+                     class="form-control"
+                     th:field="*{apellidos}"
+                     maxlength="100"
+                     required
+                     placeholder="Ej: Hamilton">
+              <div class="invalid-feedback">Los apellidos son obligatorios.</div>
+              <div class="text-danger small" th:errors="*{apellidos}"></div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Siglas + Dorsal + País -->
+          <div class="row g-3">
+            <div class="col-12 col-md-4">
+              <label for="siglas" class="form-label">Siglas <span class="text-danger">*</span></label>
+              <input type="text"
+                     id="siglas"
+                     class="form-control text-uppercase"
+                     th:field="*{siglas}"
+                     minlength="3"
+                     maxlength="3"
+                     required
+                     placeholder="Ej: HAM">
+              <div class="invalid-feedback">Las siglas deben tener 3 caracteres.</div>
+              <div class="text-danger small" th:errors="*{siglas}"></div>
+              <div class="form-text">3 caracteres (recomendado en mayúsculas).</div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="dorsal" class="form-label">Dorsal <span class="text-danger">*</span></label>
+              <input type="text"
+                     id="dorsal"
+                     class="form-control"
+                     th:field="*{dorsal}"
+                     required
+                     placeholder="Ej: 44">
+              <div class="invalid-feedback">El dorsal es obligatorio.</div>
+              <div class="text-danger small" th:errors="*{dorsal}"></div>
+              <div class="form-text">Debe ser único.</div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="pais" class="form-label">País <span class="text-danger">*</span></label>
+              <input type="text"
+                     id="pais"
+                     class="form-control"
+                     th:field="*{pais}"
+                     required
+                     placeholder="Ej: España">
+              <div class="invalid-feedback">El país es obligatorio.</div>
+              <div class="text-danger small" th:errors="*{pais}"></div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Twitter + Foto -->
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="twitter" class="form-label">Twitter</label>
+              <input type="text"
+                     id="twitter"
+                     class="form-control"
+                     th:field="*{twitter}"
+                     maxlength="50"
+                     placeholder="Ej: @LewisHamilton">
+              <div class="text-danger small" th:errors="*{twitter}"></div>
+              <div class="form-text">Opcional.</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="fotoFile" class="form-label">Foto (subir archivo)</label>
+              <input type="file"
+                     id="fotoFile"
+                     name="file"
+                     class="form-control"
+                     accept="image/*">
+
+              <!-- Mantener el valor actual en edición (si no subes uno nuevo, se conserva) -->
+              <input type="hidden" th:field="*{foto}" />
+
+              <div class="text-danger small" th:errors="*{foto}"></div>
+              <div class="form-text">
+                Opcional. Si subes una imagen, se guardará y se actualizará el campo <code>foto</code>.
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Acciones -->
+          <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <a class="btn btn-outline-secondary"
+               th:href="@{/equipos/{equipoId}/pilotos(equipoId=${equipo.idEquipo})}">
+              Cancelar
+            </a>
+            <button type="submit" class="btn btn-danger">
+              Guardar piloto
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  (() => {
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+      }, false);
+    });
+  })();
+</script>
+
+</body>
+</html>

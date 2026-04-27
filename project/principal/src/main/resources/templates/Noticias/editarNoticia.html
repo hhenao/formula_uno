@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Editar Noticia')}"></head>
+
+<body>
+
+<div th:replace="~{layout :: layout(~{::contenido})}">
+
+  <div th:fragment="contenido">
+
+    <h1 class="h3 fw-bold mb-4" style="color:#E10600;">Editar Noticia</h1>
+
+    <form th:action="@{'/noticias/editar/' + ${noticia.id}}"
+          th:object="${noticia}"
+          method="post"
+          enctype="multipart/form-data">
+
+      <div class="mb-3">
+        <label class="form-label">Título</label>
+        <input type="text" class="form-control" th:field="*{titulo}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Permalink</label>
+        <input type="text" class="form-control" th:field="*{permalink}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Texto</label>
+        <textarea class="form-control" rows="6" th:field="*{texto}" required></textarea>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Imagen actual</label><br>
+        <img th:if="${noticia.imagen != null}"
+             th:src="@{/noticias/uploads/{img}(img=${noticia.imagen})}"
+             class="img-thumbnail mb-2"
+             style="width:150px;height:100px;object-fit:cover;">
+        <span th:if="${noticia.imagen == null}">Sin imagen</span>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Cambiar imagen</label>
+        <input type="file" class="form-control" name="file">
+      </div>
+
+      <button class="btn btn-primary">Actualizar</button>
+      <a class="btn btn-secondary" th:href="@{/noticias}">Cancelar</a>
+
+    </form>
+
+  </div>
+
+</div>
+
+</body>
+</html>

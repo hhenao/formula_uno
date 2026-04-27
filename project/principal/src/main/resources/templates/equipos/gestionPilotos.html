@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="layout :: head('Gestionar Pilotos')"></head>
+
+<body th:attr="data-base-url=@{/}">
+
+<!-- Estilos (fuera del head reemplazado) -->
+<style>
+  .piloto-avatar{
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid #fff;
+    box-shadow: 0 4px 14px rgba(0,0,0,.10);
+    background: #eee;
+  }
+  .piloto-row:hover .piloto-avatar{
+    transform: scale(1.02);
+    transition: transform .15s ease;
+  }
+  .piloto-meta{
+    line-height: 1.1;
+  }
+  .piloto-sub{
+    font-size: .85rem;
+    color: #6c757d;
+  }
+</style>
+
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Gestionar Pilotos</h1>
+        <div class="text-muted">
+          Equipo:
+          <span class="fw-semibold" th:text="${equipo.nombre}">Nombre Equipo</span>
+          <span class="text-muted" th:text="'(#' + ${equipo.idEquipo} + ')'">(#1)</span>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" th:href="@{/equipos/mis}">
+          ← Volver a Mis Equipos
+        </a>
+
+        <a class="btn btn-danger"
+           th:href="@{/equipos/{equipoId}/pilotos/nuevo(equipoId=${equipo.idEquipo})}">
+          + Añadir piloto
+        </a>
+      </div>
+    </div>
+
+    <!-- Empty -->
+    <div th:if="${pilotos == null or pilotos.isEmpty()}"
+         class="alert alert-light border">
+      Este equipo todavía no tiene pilotos registrados.
+      <div class="mt-2">
+        <a class="btn btn-sm btn-danger"
+           th:href="@{/equipos/{equipoId}/pilotos/nuevo(equipoId=${equipo.idEquipo})}">
+          + Añadir piloto
+        </a>
+      </div>
+    </div>
+
+    <!-- Lista -->
+    <div th:if="${pilotos != null and !pilotos.isEmpty()}">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+
+          <!-- Toolbar acciones -->
+          <div class="p-3 border-bottom">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div class="me-2">
+                <div class="fw-semibold">Acciones del piloto</div>
+                <div class="text-muted small">Selecciona una fila para habilitar acciones</div>
+              </div>
+
+              <span class="badge rounded-pill bg-light text-dark border ms-auto">
+                Seleccionado: <span id="selectedLabel" class="fw-semibold">—</span>
+              </span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
+              <div class="btn-group" role="group" aria-label="Acciones principales">
+                <a id="btnEditar" class="btn btn-outline-secondary btn-sm disabled" href="#" aria-disabled="true">
+                  Editar
+                </a>
+              </div>
+
+              <div class="ms-auto">
+                <a id="btnEliminar" class="btn btn-outline-danger btn-sm disabled" href="#" aria-disabled="true">
+                  Eliminar
+                </a>
+                <form id="formQuitarPiloto"
+                      th:action="@{/equipos/{equipoId}/pilotos/quitar/0(equipoId=${equipo.idEquipo})}"
+                      method="post"
+                      style="display:none;">
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla -->
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="tablaPilotos"
+                   th:attr="data-equipo-id=${equipo.idEquipo}">
+              <thead class="table-light">
+                <tr>
+                  <th style="width:50px;"></th>
+                  <th style="width:70px;">Foto</th>
+                  <th>Nombre</th>
+                  <th>Apellidos</th>
+                  <th style="width:160px;">Dorsal</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr class="piloto-row"
+                    th:each="p : ${pilotos}"
+                    th:attr="data-piloto-id=${p.id},
+                             data-piloto-label=${p.nombre} + ' ' + ${p.apellidos} + ' (#' + ${p.dorsal} + ')'">
+
+                  <td>
+                    <input class="form-check-input piloto-radio"
+                           type="radio"
+                           name="pilotoSelected"
+                           th:value="${p.id}">
+                  </td>
+
+                  <!-- ✅ Foto -->
+                  <td>
+                    <img class="piloto-avatar"
+                         th:src="${p.foto != null and !#strings.isEmpty(p.foto)} ? @{/equipos/uploads/{img}(img=${p.foto})} : @{/img/placeholder-user.png}"
+                         th:alt="${p.nombre} + ' ' + ${p.apellidos}" />
+                  </td>
+
+                  <td>
+                    <div class="piloto-meta">
+                      <div class="fw-semibold" th:text="${p.nombre}">Nombre</div>
+                      <div class="piloto-sub" th:if="${p.siglas != null and !#strings.isEmpty(p.siglas)}"
+                           th:text="${p.siglas}">SIG</div>
+                    </div>
+                  </td>
+
+                  <td th:text="${p.apellidos}">Apellidos</td>
+
+                  <td>
+                    <span class="badge rounded-pill bg-dark" th:text="${p.dorsal}">44</span>
+                  </td>
+
+                </tr>
+              </tbody>
+
+            </table>
+          </div>
+
+        </div>
+
+        <div class="card-footer bg-white border-0 p-3 d-flex justify-content-between align-items-center">
+          <a class="btn btn-outline-secondary" th:href="@{/equipos/mis}">Volver</a>
+
+          <span class="badge rounded-pill"
+                style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+            Total: <span class="fw-semibold" th:text="${#lists.size(pilotos)}">0</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script th:src="@{/js/gestionPilotos.js}" defer></script>
+</body>
+</html>

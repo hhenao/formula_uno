@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="layout :: head('Mi Equipo')"></head>
+
+<!-- IMPORTANTE: esto debe ir FUERA del head reemplazado -->
+<style>
+  .equipo-hero {
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  /* más bajito para que no “empuje” tanto */
+  .equipo-cover {
+    height: 140px;
+    background: linear-gradient(90deg, rgba(225,6,0,.18), rgba(0,0,0,.03));
+    position: relative;
+  }
+
+  /* logo más pequeño */
+  .equipo-avatar {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 3px solid #fff;
+    box-shadow: 0 6px 18px rgba(0,0,0,.12);
+    background: #eee;
+    position: absolute;
+    left: 20px;
+    bottom: -32px;
+  }
+
+  /* menos padding porque el logo ocupa menos */
+  .equipo-body {
+    padding: 52px 20px 20px;
+  }
+
+  @media (max-width: 576px) {
+    .equipo-cover { height: 120px; }
+    .equipo-avatar {
+      width: 84px;
+      height: 84px;
+      left: 16px;
+      bottom: -28px;
+    }
+    .equipo-body { padding: 48px 16px 16px; }
+  }
+</style>
+
+<body th:attr="data-base-url=@{/}">
+
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <div th:fragment="contenido">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Mi Equipo</h1>
+        <div class="text-muted">Gestiona tu equipo y sus responsables</div>
+      </div>
+
+      <!-- Si NO hay equipo, muestra botón crear -->
+      <a class="btn btn-danger"
+         th:if="${listaEquipos == null or #lists.isEmpty(listaEquipos)}"
+         th:href="@{/equipos/nuevo}">
+        + Crear equipo
+      </a>
+    </div>
+
+    <!-- Mensajes -->
+    <div th:if="${msgOk}" class="alert alert-success border-0">
+      <span th:text="${msgOk}">Operación realizada correctamente.</span>
+    </div>
+
+    <div th:if="${msgError}" class="alert alert-danger border-0">
+      <span th:text="${msgError}">Ha ocurrido un error.</span>
+    </div>
+
+    <!-- Estado vacío -->
+    <div th:if="${listaEquipos == null or #lists.isEmpty(listaEquipos)}"
+         class="alert alert-light border">
+      No tienes un equipo asignado.
+    </div>
+
+    <!-- ✅ Mostrar el único equipo -->
+    <div th:if="${listaEquipos != null and !#lists.isEmpty(listaEquipos)}"
+         th:with="e=${listaEquipos[0]}">
+
+      <div class="card shadow-sm border-0 equipo-hero">
+
+        <!-- Cover + avatar -->
+        <div class="equipo-cover">
+          <img class="equipo-avatar"
+               th:src="${e.logo != null and !#strings.isEmpty(e.logo)} ? @{/equipos/uploads/{img}(img=${e.logo})} : @{/img/placeholder-team.png}"
+               alt="Logo del equipo">
+        </div>
+
+        <div class="equipo-body">
+
+          <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+            <div>
+              <div class="text-muted small mb-1">
+                ID: <span class="fw-semibold" th:text="${e.idEquipo}">1</span>
+              </div>
+
+              <h2 class="fw-bold mb-2" th:text="${e.nombre}">Nombre escudería</h2>
+
+              <div>
+                <span th:if="${e.twitter != null and !#strings.isEmpty(e.twitter)}"
+                      class="badge rounded-pill bg-dark">
+                  <span th:text="${e.twitter}">@twitter</span>
+                </span>
+                <span th:if="${e.twitter == null or #strings.isEmpty(e.twitter)}"
+                      class="text-muted">
+                  Sin Twitter
+                </span>
+              </div>
+            </div>
+
+            <!-- Acciones principales -->
+            <div class="d-flex flex-wrap gap-2">
+              <a class="btn btn-outline-secondary"
+                 th:href="@{/equipos/editar/{id}(id=${e.idEquipo})}">
+                Editar
+              </a>
+
+              <a class="btn btn-danger"
+                 th:href="@{/equipos/{id}/gestion(id=${e.idEquipo})}">
+                Gestionar miembros
+              </a>
+
+              <div class="btn-group" role="group" aria-label="Gestión">
+                <a class="btn btn-outline-dark"
+                   th:href="@{/equipos/{id}/pilotos(id=${e.idEquipo})}">
+                  Pilotos
+                </a>
+                <a class="btn btn-outline-dark"
+                   th:href="@{/equipos/{id}/coches(id=${e.idEquipo})}">
+                  Coches
+                </a>
+              </div>
+
+              <a class="btn btn-outline-danger"
+                 th:href="@{/equipos/eliminar/{id}(id=${e.idEquipo})}"
+                 onclick="return confirm('¿Seguro que quieres eliminar tu equipo?');">
+                Eliminar
+              </a>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex justify-content-between align-items-center">
+            <a class="btn btn-outline-secondary" th:href="@{/}">Volver al inicio</a>
+
+            <span class="badge rounded-pill"
+                  style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+              Estado: <span class="fw-semibold">Activo</span>
+            </span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

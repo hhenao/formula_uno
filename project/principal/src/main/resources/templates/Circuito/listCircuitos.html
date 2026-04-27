@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Circuitos')}"></head>
+
+<body>
+
+<div th:replace="~{layout :: layout(~{::contenido})}">
+
+  <div th:fragment="contenido">
+
+    <style>
+      .avatar {
+        width: 52px;
+        height: 34px;
+        object-fit: cover;
+        border-radius: 12px;
+        background: #eee;
+        border: 2px solid #fff;
+        box-shadow: 0 4px 14px rgba(0,0,0,.10);
+      }
+      .circuito-row:hover .avatar {
+        transform: scale(1.02);
+        transition: transform .15s ease;
+      }
+      .muted-mini { font-size: .85rem; color:#6c757d; }
+    </style>
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Circuitos</h1>
+        <div class="text-muted">Circuitos del campeonato F1Hub</div>
+      </div>
+
+      <a class="btn btn-outline-secondary" th:href="@{/}">
+        ← Volver
+      </a>
+    </div>
+
+    <!-- Empty -->
+    <div th:if="${circuitos == null or #lists.isEmpty(circuitos)}"
+         class="alert alert-light border">
+      ¡Alerta! No se encontraron circuitos en la base de datos.
+    </div>
+
+    <!-- Tabla -->
+    <div th:if="${circuitos != null and !#lists.isEmpty(circuitos)}">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th style="width:90px;">ID</th>
+                  <th style="width:90px;">Imagen</th>
+                  <th>Nombre</th>
+                  <th>Ciudad</th>
+                  <th>País</th>
+                  <th style="width:140px;">Longitud (km)</th>
+                  <th style="width:120px;">Vueltas</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr class="circuito-row" th:each="circuito : ${circuitos}">
+                  <td class="fw-semibold" th:text="${circuito.idCircuito}">1</td>
+
+                  <!-- ✅ Imagen circuito -->
+                  <td>
+                    <img class="avatar"
+                         th:src="${circuito.imagen != null and !#strings.isEmpty(circuito.imagen)}
+                                  ? @{/circuito/uploads/{img}(img=${circuito.imagen})}
+                                  : @{/img/placeholder-circuit.png}"
+                         th:alt="${circuito.nombre}">
+                  </td>
+
+                  <td>
+                    <div class="fw-semibold" th:text="${circuito.nombre}">Circuito</div>
+                    <div class="muted-mini"
+                         th:if="${circuito.ciudad != null and !#strings.isEmpty(circuito.ciudad)}"
+                         th:text="${circuito.ciudad}">
+                      Ciudad
+                    </div>
+                  </td>
+
+                  <td th:text="${circuito.ciudad != null && !#strings.isEmpty(circuito.ciudad) ? circuito.ciudad : '-'}">Ciudad</td>
+                  <td th:text="${circuito.pais != null && !#strings.isEmpty(circuito.pais) ? circuito.pais : '-'}">País</td>
+
+                  <td th:text="${circuito.longitud != null ? circuito.longitud : '-'}">3.337</td>
+
+                  <td>
+                    <span class="badge rounded-pill bg-dark"
+                          th:text="${circuito.numeroVueltas != null ? circuito.numeroVueltas : '-'}">78</span>
+                  </td>
+                </tr>
+              </tbody>
+
+            </table>
+          </div>
+
+        </div>
+
+        <div class="card-footer bg-white border-0 p-3 d-flex justify-content-between align-items-center">
+          <a class="btn btn-outline-secondary" th:href="@{/}">Volver al inicio</a>
+
+          <span class="badge rounded-pill"
+                style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+            Total: <span class="fw-semibold" th:text="${#lists.size(circuitos)}">0</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

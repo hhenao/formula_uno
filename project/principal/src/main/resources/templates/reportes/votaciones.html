@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="layout :: head('Reporte de votaciones')"></head>
+
+<body th:attr="data-base-url=@{/}">
+
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <div th:fragment="contenido">
+
+    <!-- ====== HEADER ====== -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Reporte de votaciones</h1>
+        <div class="text-muted">Estadísticas por rango de días: participación por votación y piloto más votado</div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" th:href="@{/reportes}">
+          ← Volver a reportes
+        </a>
+      </div>
+    </div>
+
+    <!-- ====== MENSAJES (FlashAttributes) ====== -->
+    <div th:if="${msgOk}" class="alert alert-success border-0">
+      <span th:text="${msgOk}">Operación realizada correctamente.</span>
+    </div>
+
+    <div th:if="${msgError}" class="alert alert-danger border-0">
+      <span th:text="${msgError}">Ha ocurrido un error.</span>
+    </div>
+
+    <!-- ====== CARD PRINCIPAL ====== -->
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-0">
+
+        <!-- Toolbar / Filtros -->
+        <div class="p-3 border-bottom">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="me-2">
+              <div class="fw-semibold">Filtros</div>
+              <div class="text-muted small">Selecciona un rango de días y genera el reporte</div>
+            </div>
+
+            <span class="badge rounded-pill bg-light text-dark border ms-auto">
+              Estado: <span class="fw-semibold" th:text="${hasData ? 'Con datos' : '—'}">—</span>
+            </span>
+          </div>
+
+          <form class="mt-3" th:action="@{/reportes/votaciones}" method="get">
+            <div class="row g-2 align-items-end">
+              <div class="col-12 col-md-4">
+                <label class="form-label fw-semibold">Desde</label>
+                <input class="form-control"
+                       type="date"
+                       name="from"
+                       th:value="${from}"
+                       required>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label fw-semibold">Hasta</label>
+                <input class="form-control"
+                       type="date"
+                       name="to"
+                       th:value="${to}"
+                       required>
+              </div>
+
+              <div class="col-12 col-md-2 d-grid">
+                <button type="submit"
+                        class="btn btn-danger"
+                        style="background:#E10600;border-color:#E10600;">
+                  Generar
+                </button>
+              </div>
+
+              <div class="col-12 col-md-2 d-grid">
+                <a class="btn btn-outline-secondary"
+                   th:href="@{/reportes/votaciones}">
+                  Limpiar
+                </a>
+              </div>
+            </div>
+          </form>
+
+          <div class="text-muted small mt-2">
+            Nota: el filtro es por día. Internamente se guarda fecha/hora del voto para auditoría.
+          </div>
+        </div>
+
+        <!-- ====== CONTENIDO SIN DATOS ====== -->
+        <div class="p-3" th:if="${hasData == false}">
+          <div class="alert alert-light border mb-0">
+            Selecciona un rango de días para generar el reporte.
+          </div>
+        </div>
+
+        <!-- ====== CONTENIDO CON DATOS ====== -->
+        <div class="p-3" th:if="${hasData == true}">
+
+          <!-- KPIs -->
+          <div class="row g-3">
+
+            <div class="col-12 col-md-6 col-lg-3">
+              <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body">
+                  <div class="text-muted small">Total votos</div>
+                  <div class="fs-4 fw-bold" th:text="${totalVotos}">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+              <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body">
+                  <div class="text-muted small">Votaciones distintas</div>
+                  <div class="fs-4 fw-bold" th:text="${votacionesDistintas}">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+              <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body">
+                  <div class="text-muted small">Usuarios únicos (con cuenta)</div>
+                  <div class="fs-4 fw-bold" th:text="${usuariosUnicos}">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+              <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body">
+                  <div class="text-muted small">Emails únicos</div>
+                  <div class="fs-4 fw-bold" th:text="${emailsUnicos}">0</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Piloto más votado -->
+          <div class="mt-3">
+            <div class="card border-0 shadow-sm" style="border-radius:14px;">
+              <div class="card-body">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div>
+                    <div class="fw-semibold">Piloto más votado</div>
+                    <div class="text-muted small">Calculado para el rango seleccionado</div>
+                  </div>
+
+                  <span class="badge rounded-pill"
+                        style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+                    Top
+                  </span>
+                </div>
+
+                <div class="mt-2" th:if="${topPilotoRow != null}">
+                  <!-- topPilotoRow[0] = Piloto ; topPilotoRow[1] = count -->
+                  <div class="fs-5 fw-bold"
+                       th:text="${topPilotoRow[0].nombre + ' ' + topPilotoRow[0].apellidos}">Piloto</div>
+                  <div class="text-muted small">
+                    Siglas: <span class="fw-semibold" th:text="${topPilotoRow[0].siglas}">---</span>
+                    • Votos: <span class="fw-semibold" th:text="${topPilotoRow[1]}">0</span>
+                  </div>
+                </div>
+
+                <div class="mt-2" th:if="${topPilotoRow == null}">
+                  <div class="alert alert-light border mb-0">
+                    No hay votos en el rango seleccionado.
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- TABLA: Participación por votación -->
+          <div class="mt-3">
+            <div class="card shadow-sm border-0">
+              <div class="card-body p-0">
+
+                <div class="p-3 border-bottom">
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="me-2">
+                      <div class="fw-semibold">Participación por votación</div>
+                      <div class="text-muted small">Ordenado por votos (desc)</div>
+                    </div>
+
+                    <span class="badge rounded-pill bg-light text-dark border ms-auto"
+                          th:text="${votosPorVotacion != null ? 'Filas: ' + #lists.size(votosPorVotacion) : 'Filas: 0'}">
+                      Filas: 0
+                    </span>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                      <th>Votación</th>
+                      <th style="width:140px;">Activa</th>
+                      <th style="width:140px;">Votos</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:if="${votosPorVotacion == null or votosPorVotacion.isEmpty()}">
+                      <td colspan="3" class="text-muted p-3">Sin datos para este rango.</td>
+                    </tr>
+
+                    <tr th:each="row : ${votosPorVotacion}">
+                      <!-- row[0] = Votacion -->
+                      <td>
+                        <div class="fw-semibold" th:text="${row[0].titulo}">Título</div>
+                        <div class="text-muted small">
+                          <span th:text="${row[0].permalink}">permalink</span>
+                        </div>
+                      </td>
+
+                      <td>
+                        <span th:if="${row[0].activa}" class="badge rounded-pill bg-success">Activa</span>
+                        <span th:unless="${row[0].activa}" class="badge rounded-pill bg-secondary">Inactiva</span>
+                      </td>
+
+                      <td>
+                        <span class="fw-semibold" th:text="${row[1]}">0</span>
+                      </td>
+                    </tr>
+                    </tbody>
+
+                  </table>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- TABLA: Top pilotos -->
+          <div class="mt-3">
+            <div class="card shadow-sm border-0">
+              <div class="card-body p-0">
+
+                <div class="p-3 border-bottom">
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="me-2">
+                      <div class="fw-semibold">Top pilotos votados</div>
+                      <div class="text-muted small">Ordenado por votos (desc)</div>
+                    </div>
+
+                    <span class="badge rounded-pill bg-light text-dark border ms-auto"
+                          th:text="${votosPorPiloto != null ? 'Filas: ' + #lists.size(votosPorPiloto) : 'Filas: 0'}">
+                      Filas: 0
+                    </span>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                      <th>Piloto</th>
+                      <th style="width:140px;">Siglas</th>
+                      <th style="width:140px;">Votos</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:if="${votosPorPiloto == null or votosPorPiloto.isEmpty()}">
+                      <td colspan="3" class="text-muted p-3">Sin datos para este rango.</td>
+                    </tr>
+
+                    <tr th:each="row : ${votosPorPiloto}">
+                      <!-- row[0] = Piloto -->
+                      <td>
+                        <div class="fw-semibold" th:text="${row[0].nombre + ' ' + row[0].apellidos}">Piloto</div>
+                        <div class="text-muted small">
+                          Dorsal: <span th:text="${row[0].dorsal}">--</span>
+                          • País: <span th:text="${row[0].pais}">--</span>
+                        </div>
+                      </td>
+
+                      <td>
+                        <span class="badge rounded-pill bg-light text-dark border"
+                              th:text="${row[0].siglas}">---</span>
+                      </td>
+
+                      <td>
+                        <span class="fw-semibold" th:text="${row[1]}">0</span>
+                      </td>
+                    </tr>
+                    </tbody>
+
+                  </table>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- (Opcional) TABLA: Top emails -->
+          <div class="mt-3">
+            <div class="card shadow-sm border-0">
+              <div class="card-body p-0">
+
+                <div class="p-3 border-bottom">
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="me-2">
+                      <div class="fw-semibold">Top votantes (por email)</div>
+                      <div class="text-muted small">Ordenado por número de votos (desc)</div>
+                    </div>
+
+                    <span class="badge rounded-pill bg-light text-dark border ms-auto"
+                          th:text="${votosPorEmail != null ? 'Filas: ' + #lists.size(votosPorEmail) : 'Filas: 0'}">
+                      Filas: 0
+                    </span>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                      <th>Email</th>
+                      <th style="width:140px;">Votos</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:if="${votosPorEmail == null or votosPorEmail.isEmpty()}">
+                      <td colspan="2" class="text-muted p-3">Sin datos para este rango.</td>
+                    </tr>
+
+                    <tr th:each="row : ${votosPorEmail}">
+                      <td>
+                        <div class="fw-semibold" th:text="${row[0]}">email@ejemplo.com</div>
+                      </td>
+                      <td>
+                        <span class="fw-semibold" th:text="${row[1]}">0</span>
+                      </td>
+                    </tr>
+                    </tbody>
+
+                  </table>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- (Opcional) TABLA: Últimos votos (auditoría visual) -->
+          <div class="mt-3">
+            <div class="card shadow-sm border-0">
+              <div class="card-body p-0">
+
+                <div class="p-3 border-bottom">
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="me-2">
+                      <div class="fw-semibold">Últimos votos (auditoría)</div>
+                      <div class="text-muted small">Registros ordenados por fecha/hora (desc)</div>
+                    </div>
+
+                    <span class="badge rounded-pill bg-light text-dark border ms-auto"
+                          th:text="${ultimosVotos != null ? 'Filas: ' + #lists.size(ultimosVotos) : 'Filas: 0'}">
+                      Filas: 0
+                    </span>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                      <th style="width:220px;">Fecha</th>
+                      <th>Votación</th>
+                      <th>Piloto</th>
+                      <th>Email</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:if="${ultimosVotos == null or ultimosVotos.isEmpty()}">
+                      <td colspan="4" class="text-muted p-3">Sin registros para este rango.</td>
+                    </tr>
+
+                    <tr th:each="row : ${ultimosVotos}">
+                      <!-- row[0]=LocalDateTime, row[1]=Votacion, row[2]=Piloto, row[3]=email -->
+                      <td class="text-muted" th:text="${#temporals.format(row[0], 'yyyy-MM-dd HH:mm')}">
+                        2026-01-13 22:00
+                      </td>
+                      <td>
+                        <div class="fw-semibold" th:text="${row[1].titulo}">Título</div>
+                        <div class="text-muted small" th:text="${row[1].permalink}">permalink</div>
+                      </td>
+                      <td>
+                        <div class="fw-semibold" th:text="${row[2].nombre + ' ' + row[2].apellidos}">Piloto</div>
+                        <div class="text-muted small">
+                          <span th:text="${row[2].siglas}">---</span>
+                          • dorsal <span th:text="${row[2].dorsal}">--</span>
+                        </div>
+                      </td>
+                      <td th:text="${row[3] != null ? row[3] : '-'}">-</td>
+                    </tr>
+                    </tbody>
+
+                  </table>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /hasData -->
+
+      </div>
+
+      <!-- Footer -->
+      <div class="card-footer bg-white border-0 p-3 d-flex justify-content-between align-items-center">
+        <a class="btn btn-outline-secondary" th:href="@{/reportes}">Volver</a>
+
+        <span class="badge rounded-pill"
+              style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+          Rango:
+          <span class="fw-semibold" th:text="${from != null ? from : '—'}">—</span>
+          →
+          <span class="fw-semibold" th:text="${to != null ? to : '—'}">—</span>
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

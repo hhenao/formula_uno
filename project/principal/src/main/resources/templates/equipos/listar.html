@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout :: head('Equipos')"></head>
+<body>
+
+<div th:replace="layout :: contenido">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="m-0">Equipos</h2>
+        <span class="text-muted" th:if="${q != null and q != ''}">
+            Resultado de búsqueda: <strong th:text="${q}"></strong>
+        </span>
+    </div>
+
+    <div class="alert alert-info" th:if="${#lists.isEmpty(listaEquipos)}">
+        No hay equipos para mostrar.
+    </div>
+
+    <div class="card shadow-sm" th:if="${!#lists.isEmpty(listaEquipos)}">
+        <div class="table-responsive">
+            <table class="table table-striped mb-0 align-middle">
+                <thead class="table-dark">
+                <tr>
+                    <th style="width:70px;">Logo</th>
+                    <th>Nombre</th>
+                    <th>Twitter</th>
+                    <th>Responsable</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="eq : ${listaEquipos}">
+                    <td>
+                        <img class="team-logo"
+                             th:if="${eq.logo != null and eq.logo != ''}"
+                             th:src="@{${eq.logo}}"
+                             th:alt="${eq.nombre}">
+                        <span th:if="${eq.logo == null or eq.logo == ''}">—</span>
+                    </td>
+                    <td class="fw-semibold" th:text="${eq.nombre}"></td>
+                    <td>
+                        <a th:if="${eq.twitter != null and eq.twitter != ''}"
+                           th:href="${'https://twitter.com/' + #strings.replace(eq.twitter,'@','')}"
+                           target="_blank" th:text="${eq.twitter}"></a>
+                        <span th:if="${eq.twitter == null or eq.twitter == ''}">—</span>
+                    </td>
+                    <td th:text="${eq.responsablePrincipal != null ? eq.responsablePrincipal.nombre : '—'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

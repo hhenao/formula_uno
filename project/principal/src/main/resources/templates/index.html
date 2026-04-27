@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Home')}"></head>
+
+<body th:replace="~{layout :: layout(~{::section})}">
+
+<section>
+
+    <!-- mensajes del interceptor -->
+    <div class="alert alert-warning" th:if="${param.msg == 'login'}">
+        Debes iniciar sesión para acceder a esa sección.
+        <a class="alert-link" th:href="@{/usuario/login}">Ir a login</a>
+    </div>
+
+    <div class="alert alert-info" th:if="${param.msg == 'noval'}">
+        Tu cuenta aún no ha sido validada por un administrador.
+    </div>
+
+    <div class="alert alert-danger" th:if="${param.msg == 'permiso'}">
+        No tienes permisos para acceder a esa sección
+    </div>
+
+    <!-- Últimas noticias -->
+    <div class="mt-5">
+        <h3 class="fw-bold mb-3" style="color:#E10600;">Últimas noticias</h3>
+
+        <div class="row g-3">
+
+            <div class="col-md-4" th:each="n : ${ultimasNoticias}">
+                <div class="p-3 bg-white rounded shadow-sm h-100">
+
+                    <img th:if="${n.imagen != null}"
+                         th:src="@{/noticias/uploads/{img}(img=${n.imagen})}"
+                         class="img-fluid rounded mb-3"
+                         style="height:160px;object-fit:cover;width:100%;">
+
+                    <h5 class="fw-bold" th:text="${n.titulo}"></h5>
+
+                    <p class="text-muted small mb-2" th:text="${n.fechaPublicacion}"></p>
+
+                    <p class="text-muted" th:text="${#strings.abbreviate(n.texto, 100)}"></p>
+
+                    <a class="btn btn-outline-dark btn-sm"
+                       th:href="@{'/noticias/ver/' + ${n.id}}">
+                        Leer más →
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    
+    <!-- Votaciones activas -->
+    <div class="mt-5">
+        <h3 class="fw-bold mb-3" style="color:#E10600;">Votaciones activas</h3>
+
+        <!-- Empty -->
+        <div class="alert alert-light border"
+             th:if="${votacionesActivas == null or #lists.isEmpty(votacionesActivas)}">
+            No hay votaciones activas en este momento.
+        </div>
+
+        <div class="row g-3"
+             th:if="${votacionesActivas != null and !#lists.isEmpty(votacionesActivas)}">
+
+            <div class="col-md-4" th:each="v : ${votacionesActivas}">
+                <div class="p-3 bg-white rounded shadow-sm h-100">
+
+                    <h5 class="fw-bold" th:text="${v.titulo}"></h5>
+
+                    <p class="text-muted"
+                       th:text="${#strings.abbreviate(v.descripcion, 120)}"></p>
+
+                    <p class="text-muted small mb-3">
+                        <span class="fw-semibold">Límite:</span>
+                        <span th:text="${#temporals.format(v.limite, 'yyyy-MM-dd HH:mm')}"></span>
+                    </p>
+
+                    <a class="btn btn-outline-dark btn-sm"
+                       th:href="@{/votacion/verDetalles/{id}(id=${v.idVotacion})}">
+                        Ir a votación →
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- Modal de noticias nuevas (DEBE IR DENTRO DEL SECTION) -->
+    <div class="modal fade" id="modalNoticiasHoy" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" style="color:#E10600;">Nuevas noticias de hoy</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div th:each="n : ${noticiasHoy}">
+                        <h6 class="fw-bold" th:text="${n.titulo}"></h6>
+                        <p class="text-muted" th:text="${#strings.abbreviate(n.texto, 120)}"></p>
+                        <a class="btn btn-sm btn-outline-dark mb-3"
+                           th:href="@{'/noticias/ver/' + ${n.id}}">
+                            Leer más →
+                        </a>
+                        <hr>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    
+    
+    <!-- Script debe ir FUERA del section pero DENTRO del body del layout -->
+    <script th:if="${noticiasHoy != null and !noticiasHoy.isEmpty()}">
+    document.addEventListener("DOMContentLoaded", function () {
+
+        if (!sessionStorage.getItem("popupNoticiasHoyMostrado")) {
+            var modal = new bootstrap.Modal(document.getElementById('modalNoticiasHoy'));
+            modal.show();
+            sessionStorage.setItem("popupNoticiasHoyMostrado", "true");
+        }
+
+    });
+    </script>
+    
+</section>
+
+
+
+</body>
+</html>

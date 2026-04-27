@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="layout :: head('Calendario')"></head>
+
+<body>
+
+<div th:replace="layout :: layout(~{::contenido})">
+
+  <div th:fragment="contenido">
+
+    <style>
+      .avatar {
+        width: 52px;
+        height: 34px;
+        object-fit: cover;
+        border-radius: 12px;
+        background: #eee;
+        border: 2px solid #fff;
+        box-shadow: 0 4px 14px rgba(0,0,0,.10);
+      }
+      .cal-row:hover .avatar {
+        transform: scale(1.02);
+        transition: transform .15s ease;
+      }
+    </style>
+
+    <!-- Header (similar al de Gestionar Calendario) -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 fw-bold mb-1" style="color:#E10600;">Calendario</h1>
+        <div class="text-muted">Consulta pública de fechas y circuitos</div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" th:href="@{/}">
+          ← Volver al inicio
+        </a>
+      </div>
+    </div>
+
+    <!-- Empty -->
+    <div th:if="${eventos == null or eventos.isEmpty()}"
+         class="alert alert-light border">
+      Todavía no hay eventos publicados en el calendario.
+    </div>
+
+    <!-- Tabla -->
+    <div th:if="${eventos != null and !eventos.isEmpty()}">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+              <tr>
+                <th style="width:220px;">Fecha y hora</th>
+                <th style="width:90px;">Imagen</th>
+                <th>Circuito</th>
+                <th style="width:220px;">País</th>
+              </tr>
+              </thead>
+
+              <tbody>
+              <tr class="cal-row" th:each="ev : ${eventos}">
+                <td>
+                  <span th:text="${#temporals.format(ev.fechaYHora, 'dd/MM/yyyy HH:mm')}">
+                    01/01/2026 12:00
+                  </span>
+                </td>
+
+                <!-- ✅ Imagen del circuito -->
+                <td>
+                  <img class="avatar"
+                       th:src="${ev.circuito != null and ev.circuito.imagen != null and !#strings.isEmpty(ev.circuito.imagen)}
+                                ? @{/circuito/uploads/{img}(img=${ev.circuito.imagen})}
+                                : @{/img/placeholder-circuit.png}"
+                       th:alt="${ev.circuito != null ? ev.circuito.nombre : 'Circuito'}">
+                </td>
+
+                <td>
+                  <div class="fw-semibold" th:text="${ev.circuito.nombre}">Circuito</div>
+                </td>
+
+                <td th:text="${(ev.circuito.pais != null && !#strings.isEmpty(ev.circuito.pais)) ? ev.circuito.pais : '-'}">
+                  -
+                </td>
+              </tr>
+              </tbody>
+
+            </table>
+          </div>
+
+        </div>
+
+        <div class="card-footer bg-white border-0 p-3 d-flex justify-content-between align-items-center">
+          <a class="btn btn-outline-secondary" th:href="@{/}">Volver</a>
+
+          <span class="badge rounded-pill"
+                style="background: rgba(225, 6, 0, .12); color:#E10600; border:1px solid rgba(225,6,0,.25);">
+            Total: <span class="fw-semibold" th:text="${#lists.size(eventos)}">0</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>
